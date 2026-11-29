@@ -171,6 +171,44 @@ Oyuncunun kendi adresi (`/players/{id}`) henüz olmadığı için `Location` ba�
 | 404 | `TEAM_NOT_FOUND` | takım yok |
 | 409 | `JERSEY_NUMBER_TAKEN` | forma numarası bu takımda kullanılıyor |
 
+## Transferler
+
+Oyuncu transferi tek bir veritabanı işleminde (`@Transactional`) gerçekleştirilir: oyuncunun takımı ve forma
+numarası güncellenir, aynı işlemde `transfers` tablosuna değiştirilemez bir geçmiş kaydı yazılır. Hata durumunda
+iki değişiklik birlikte geri alınır (rollback).
+
+### `POST /players/{id}/transfers`
+
+```json
+{ "toTeamId": 2, "newJerseyNumber": 23 }
+```
+
+```json
+201 Created
+Location: http://localhost:8080/basketball-league/api/transfers/7
+{
+  "id": 7,
+  "playerId": 10,
+  "playerName": "Shane Larkin",
+  "fromTeam": { "id": 1, "name": "Anadolu Efes", "city": "İstanbul" },
+  "toTeam": { "id": 2, "name": "Fenerbahçe", "city": "İstanbul" },
+  "newJerseyNumber": 23,
+  "transferredAt": "2026-11-29T12:00:00Z"
+}
+```
+
+| Durum | `code` | Ne zaman |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | alan kuralı ihlali |
+| 404 | `PLAYER_NOT_FOUND` | oyuncu yok |
+| 404 | `TEAM_NOT_FOUND` | hedef takım yok |
+| 409 | `SAME_TEAM_TRANSFER` | oyuncu zaten hedef takımda |
+| 409 | `JERSEY_NUMBER_TAKEN` | yeni forma numarası hedef takımda kullanılıyor |
+
+### `GET /players/{id}/transfers` ve `GET /transfers`
+
+Sayfalı transfer geçmişi döner (`?page=0&size=20`); en yeni transfer en üsttedir.
+
 ## Sezonlar
 
 Sezon `DRAFT` durumunda oluşturulur ve takımlar yalnızca bu durumda eklenir. Fikstür üretilince sezon `ACTIVE`

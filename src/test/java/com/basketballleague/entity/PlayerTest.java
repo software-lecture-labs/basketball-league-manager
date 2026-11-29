@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.basketballleague.domain.InvalidPlayerException;
+import com.basketballleague.domain.SameTeamTransferException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -86,6 +87,8 @@ class PlayerTest {
 
         assertThatThrownBy(() -> player.transferTo(team, Player.MAX_JERSEY_NUMBER + 1)).isInstanceOf(INVALID);
         assertThatThrownBy(() -> player.transferTo(null, 33)).isInstanceOf(INVALID);
+        assertThatThrownBy(() -> player.transferTo(oldTeam, 33))
+                .isInstanceOf(SameTeamTransferException.class);
 
         assertThat(player.getTeam()).isEqualTo(oldTeam);
         assertThat(player.getJerseyNumber()).isEqualTo(15);

@@ -48,7 +48,7 @@ class SchemaAndMappingIT extends PostgresIntegrationSupport {
                     versions.add(rs.getString("version"));
                 }
             }
-            assertThat(versions).containsExactly("1", "2", "3", "4", "5");
+            assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6");
 
             assertThat(scalarLong(conn, "SELECT COUNT(*) FROM teams")).isEqualTo(20L);
             assertThat(scalarLong(conn, "SELECT COUNT(*) FROM players")).isEqualTo(332L);

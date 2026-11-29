@@ -10,8 +10,6 @@ import com.basketballleague.dto.TransferPlayerRequest;
 import com.basketballleague.dto.TransferResponse;
 import com.basketballleague.service.TransferService;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriBuilder;
-import jakarta.ws.rs.core.UriInfo;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -19,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class TransferResourceTest {
 
     @Test
-    void postTransferReturns201WithLocationHeader() {
+    void postTransferReturns201WithoutLocationHeader() {
         final TransferService service = mock(TransferService.class);
         final PlayerTransferResource resource = new PlayerTransferResource(service);
         final TransferPlayerRequest request = new TransferPlayerRequest(2L, 23);
@@ -33,13 +31,10 @@ class TransferResourceTest {
                 Instant.parse("2026-11-29T12:00:00Z"));
         when(service.transferPlayer(10L, request)).thenReturn(created);
 
-        final UriInfo uriInfo = mock(UriInfo.class);
-        when(uriInfo.getBaseUriBuilder()).thenReturn(UriBuilder.fromUri("http://localhost:8080/api/"));
-
-        final Response response = resource.transferPlayer(10L, request, uriInfo);
+        final Response response = resource.transferPlayer(10L, request);
 
         assertThat(response.getStatus()).isEqualTo(201);
-        assertThat(response.getLocation().toString()).isEqualTo("http://localhost:8080/api/transfers/7");
+        assertThat(response.getLocation()).isNull();
         assertThat(response.getEntity()).isEqualTo(created);
     }
 

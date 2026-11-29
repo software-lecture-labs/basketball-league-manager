@@ -23,11 +23,8 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
-import java.net.URI;
 
 /**
  * Player transfer endpoints under {@code /api/players/{playerId}/transfers}. The contract is in {@code docs/api.md}.
@@ -63,13 +60,8 @@ public class PlayerTransferResource {
     @POST
     public Response transferPlayer(
             @PathParam(PLAYER_ID) @Positive long playerId,
-            @NotNull @Valid TransferPlayerRequest request,
-            @Context UriInfo uriInfo) {
+            @NotNull @Valid TransferPlayerRequest request) {
         final TransferResponse created = transferService.transferPlayer(playerId, request);
-        final URI location = uriInfo.getBaseUriBuilder()
-                .path("transfers")
-                .path(Long.toString(created.id()))
-                .build();
-        return Response.created(location).entity(created).build();
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 }

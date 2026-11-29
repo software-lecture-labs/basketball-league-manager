@@ -185,7 +185,6 @@ iki değişiklik birlikte geri alınır (rollback).
 
 ```json
 201 Created
-Location: http://localhost:8080/basketball-league/api/transfers/7
 {
   "id": 7,
   "playerId": 10,

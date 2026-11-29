@@ -23,8 +23,30 @@ final class ProblemCatalog {
             case INVALID_PLAYER ->
                     "Oyuncunun adı, soyadı, takımı ve pozisyonu zorunludur; forma numarası 0-99 arasında olmalıdır.";
             case TEAM_NOT_FOUND -> "İstenen takım bulunamadı.";
+            case TEAM_NOT_IN_SEASON -> "Bu takım seçilen sezonda yer almıyor.";
             case TEAM_NAME_TAKEN -> "Bu adda bir takım zaten var.";
             case JERSEY_NUMBER_TAKEN -> "Bu forma numarası takımda başka bir oyuncu tarafından kullanılıyor.";
+            case INVALID_GAME_STATUS_TRANSITION -> "Maç mevcut durumundan istenen duruma geçirilemez.";
+            case INVALID_SEASON -> "Sezon adı boş olamaz ve başlangıç tarihi zorunludur.";
+            case SEASON_ALREADY_STARTED -> "Sezon başladı; takım listesi ve fikstür artık değiştirilemez.";
+            case TEAM_ALREADY_IN_SEASON -> "Bu takım sezona zaten eklenmiş.";
+            case SEASON_FULL -> "Sezondaki takım sayısı üst sınıra ulaştı.";
+            case INVALID_GAME -> "Maç için sezon, tur ve birbirinden farklı iki takım gerekir.";
+            case SEASON_NOT_FOUND -> "İstenen sezon bulunamadı.";
+            case GAME_NOT_FOUND -> "İstenen maç bulunamadı.";
+            case SEASON_NAME_TAKEN -> "Bu adda bir sezon zaten var.";
+            case INVALID_QUARTER_SCORE ->
+                    "Çeyrek skorları 1'den başlayarak boşluksuz artmalı, sayılar negatif olmamalı ve eşitlik "
+                            + "yoksa uzatma girilmemelidir.";
+            case OVERTIME_REQUIRED ->
+                    "Berabere biten maç tamamlanamaz; eşitlik bozulana kadar uzatma çeyreği girilmelidir.";
+            case PLAYER_NOT_IN_GAME -> "Oyuncu bu maçta oynayan takımlardan birinin kadrosunda değil.";
+            case SCORE_MISMATCH -> "Çeyrek toplamları veya oyuncu sayıları maç skoruyla uyuşmuyor.";
+            case INVALID_PLAYER_POINTS ->
+                    "Her oyuncu sayısı kaydında oyuncu ve takım zorunludur, sayı negatif olamaz ve bir oyuncu "
+                            + "listede yalnızca bir kez yer alır.";
+            case CONCURRENT_UPDATE ->
+                    "Kayıt siz işlem yaparken başka bir istekle değiştirildi. Güncel hâlini yükleyip yeniden deneyin.";
         };
     }
 

@@ -31,25 +31,42 @@ Yönetici veriyi girer, sistem hesaplar, herkes güncel tabloyu görür.
 ## Özellikler
 
 > [!NOTE]
-> Proje geliştirme aşamasındadır. Bu bölüm hedeflenen kapsamı anlatır; tamamlanan ve devam eden işler
-> [pull request](https://github.com/software-lecture-labs/basketball-league-manager/pulls?q=is%3Apr) ve
-> [issue](https://github.com/software-lecture-labs/basketball-league-manager/issues) listelerinde izlenir.
+> Bu README **v0.5** sürümünü anlatır. "Planlandı" olarak işaretli özellikler bu sürümde yoktur; ertelenen
+> işler [issue](https://github.com/software-lecture-labs/basketball-league-manager/issues) listesinde izlenir.
 
 İki tür kullanıcı vardır:
 
-- **Lig yöneticisi:** takım ve oyuncu ekler, sezon ve fikstür oluşturur, skor girer ve onaylar, transfer yapar.
+- **Lig yöneticisi:** takım ve oyuncu ekler, sezon ve fikstür oluşturur, skor girer ve onaylar.
 - **Ziyaretçi (oyuncu, taraftar):** giriş yapmadan yalnızca görüntüler.
 
-| Özellik                  | Açıklama                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| Takım ve oyuncu yönetimi | Ekleme, listeleme, güncelleme. Oyuncu için yalnızca ad, soyad, forma numarası, pozisyon.      |
-| Otomatik fikstür         | Sezondaki takımlar için çift devreli fikstür; takım sayısı tek veya çift olabilir.            |
-| Maç sonucu               | Çeyrek çeyrek skor (1–4, gerekirse 5+ uzatma) ve oyuncu başına sayı girişi.                   |
-| Maç onayı                | Skorlar tutarlıysa maç onaylanır ve kilitlenir; onaylı maç puan durumuna girer.               |
-| Puan durumu              | Onaylı maçlardan her okumada yeniden hesaplanır; ayrı bir tabloda saklanmaz.                  |
-| Hafif canlı skor         | Yönetici her çeyrek sonunda skoru girer; sayfa birkaç saniyede bir yenilenir (WebSocket yok). |
-| Transfer                 | Oyuncunun takımı değişir ve transfer kaydı aynı transaction içinde oluşur.                    |
-| İstatistik liderleri     | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç).                |
+| Özellik                    | Durum     | Açıklama                                                                           |
+| -------------------------- | --------- | ---------------------------------------------------------------------------------- |
+| Takım ve oyuncu yönetimi   | ✔         | Ekleme ve listeleme. Oyuncu için yalnızca ad, soyad, forma numarası, pozisyon.     |
+| Otomatik fikstür           | ✔         | Sezondaki takımlar için çift devreli fikstür; takım sayısı tek veya çift olabilir. |
+| Maç sonucu                 | ✔         | Çeyrek çeyrek skor (1–4, gerekirse 5+ uzatma) ve oyuncu başına sayı girişi.        |
+| Maç onayı                  | ✔         | Skorlar tutarlıysa maç onaylanır ve kilitlenir; onaylı maç puan durumuna girer.    |
+| Puan durumu                | ✔         | Onaylı maçlardan her okumada yeniden hesaplanır; ayrı bir tabloda saklanmaz.       |
+| Takım sezon özeti          | ✔         | Takımın sezondaki puan durumu satırı ve son beş onaylı maçı.                       |
+| Takım ve oyuncu güncelleme | Planlandı | Kayıtlar şimdilik yalnızca eklenir.                                                |
+| Hafif canlı skor           | Kısmen    | `LIVE` durumu ve çeyrek girişi var; birkaç saniyede bir yenilenen canlı sayfa yok. |
+| Transfer                   | Planlandı | Oyuncunun takımı ve transfer kaydı aynı transaction içinde değişecek.              |
+| İstatistik liderleri       | Planlandı | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç).     |
+
+### Sayfalar
+
+Sayfalar aynı WAR içinde statik HTML/CSS/JS'tir ve REST API'yi çağırır; adresler
+`http://localhost:8080/basketball-league/` altındadır.
+
+| Sayfa           | Adres           | İçerik                                                                                   |
+| --------------- | --------------- | ---------------------------------------------------------------------------------------- |
+| Puan durumu     | `index.html`    | Sezon seçici, puan tablosu ve maç sonucu giriş formu (çeyrekler, oyuncu sayıları, onay). |
+| Takımlar        | `teams.html`    | Takım listesi, kadro, takımın sezon özeti ve son beş maçı.                               |
+| Fikstür         | `fixtures.html` | Haftalara göre maçlar, durum filtresi, çeyrek ve oyuncu sayılarını gösteren maç detayı.  |
+| Yönetici paneli | `admin.html`    | Takım ve oyuncu ekleme, sezon oluşturma, sezona takım katma, fikstür üretme.             |
+
+> [!WARNING]
+> Kullanıcı girişi bu sürümün kapsamında değildir; yönetici paneli ve sonuç formu korumasızdır. Uygulamayı
+> yalnızca yerel demo ortamında çalıştırın.
 
 **Kapsam dışı:** EuroLeague'in resmî kuralları, playoff ve Final Four, faul ve ceza takibi, maç simülasyonu,
 otomatik veri çekme (scraping), logo ve resmî görseller, oyuncuların ek kişisel verileri.
@@ -112,12 +129,16 @@ Maç yaşam döngüsü; geçersiz geçişler (ör. `SCHEDULED → CONFIRMED`) i�
 stateDiagram-v2
     direction LR
     [*] --> SCHEDULED
-    SCHEDULED --> LIVE: ilk çeyrek girildi
-    LIVE --> FINISHED: maç bitti
-    FINISHED --> CONFIRMED: yönetici onayladı
+    SCHEDULED --> LIVE: start
+    LIVE --> FINISHED: finish (en az 4 çeyrek, skor eşit değil)
+    FINISHED --> LIVE: reopen (skor düzeltmesi)
+    FINISHED --> CONFIRMED: confirm (skorlar tutarlı)
     CONFIRMED --> [*]
     note right of CONFIRMED: Skor kilitlenir, puan durumuna girer
 ```
+
+Çeyrek skorları ve oyuncu sayıları maç `LIVE` iken girilir; oyuncu sayıları `FINISHED` iken de düzeltilebilir.
+Uç noktalar ve hata kodları [docs/api.md](docs/api.md)'dedir.
 
 ---
 
@@ -168,7 +189,9 @@ Oklar izin verilen bağımlılıkları gösterir; ters yöndeki her erişim mima
 ### Transaction örneği: maç onayı
 
 Maç onayı tek bir `@Transactional` servis metodudur. Herhangi bir adım başarısız olursa değişikliklerin
-hepsi geri alınır; maç `FINISHED` kalır ve puan durumu bu maçı saymaz.
+hepsi geri alınır; maç `FINISHED` kalır ve puan durumu bu maçı saymaz. İstek, yöneticinin son gördüğü maç
+sürümünü taşır; maç o arada değiştiyse onay 409 ile reddedilir (ADR-0004). Bu davranışlar
+[GameServiceIT](src/test/java/com/basketballleague/integration/GameServiceIT.java) ile gerçek PostgreSQL'de sınanır.
 
 ```mermaid
 sequenceDiagram
@@ -177,24 +200,42 @@ sequenceDiagram
     participant S as GameService
     participant G as Game
     participant DB as PostgreSQL
-    Y->>R: Onay isteği
-    R->>S: confirm(gameId)
+    Y->>R: Onay isteği (version)
+    R->>S: confirm(gameId, version)
     Note over S,DB: Transaction başlar
     S->>DB: Maç, çeyrek skorları, oyuncu sayıları (tek seferde)
-    S->>G: confirm(...)
+    S->>G: confirm(version)
     alt Skorlar tutarlı ve maç FINISHED
         G-->>S: Durum CONFIRMED
-        S->>DB: Commit
+        S->>DB: Sürüm artışı ve commit
         R-->>Y: Başarılı yanıt
-    else Skor uyuşmazlığı veya yanlış durum
+    else Bayat sürüm, skor uyuşmazlığı veya yanlış durum
         G-->>S: DomainException
         S->>DB: Rollback
         R-->>Y: 409 Problem Details
     end
 ```
 
-İkinci transaction örneği transferdir: oyuncunun takımı değişir ve transfer kaydı oluşur; kayıt oluşturulamazsa
-takım değişikliği de geri alınır.
+Transfer, ikinci bir çok kayıtlı transaction örneği olarak planlandı (oyuncunun takımı ve transfer kaydı birlikte
+değişir); bu sürümde yoktur.
+
+### SOLID
+
+- **Single Responsibility:** katmanlar ayrı işleri yapar; her servis tek bir iş alanıdır (`TeamService`,
+  `FixtureService`, `GameService`, `StandingService` …). Puan tablosu hesabı veritabanından bağımsız
+  `StandingsTable` sınıfındadır.
+- **Open/Closed:** puanlama [`PointsPolicy`](src/main/java/com/basketballleague/domain/PointsPolicy.java)
+  arayüzüyle (`StandardPointsPolicy`: 2/1), eşitlik bozma
+  [`TieBreaker`](src/main/java/com/basketballleague/domain/TieBreaker.java) zinciriyle yapılır (Strategy).
+  Yeni bir kural, mevcut kuralları değiştirmeden yeni bir sınıf olarak zincire eklenir.
+- **Liskov Substitution:** dört `TieBreaker` (ikili averaj, genel averaj, atılan sayı, takım adı) aynı
+  karşılaştırma sözleşmesine uyar; `StandingsComparator` hangisi olduğunu bilmeden kullanır. Her biri
+  [TieBreakerTest](src/test/java/com/basketballleague/domain/TieBreakerTest.java)'te sınanır.
+- **Interface Segregation:** `PointsPolicy` ve `TieBreaker` tek metotlu arayüzlerdir; her repository yalnızca
+  kendi aggregate'inin sorgularını içerir.
+- **Dependency Inversion:** sıralama somut kurallara değil `TieBreaker` ve `PointsPolicy` soyutlamalarına bağlıdır.
+  Bağımlılıklar CDI ile kurucudan enjekte edilir, zaman `Clock` üzerinden okunur (ikisini de ArchUnit korur).
+  Repository'ler için ayrı arayüz yazılmadı: tek uygulama (JPA) var; bu bilinçli bir sadeleştirmedir.
 
 ### Proje yapısı
 
@@ -204,19 +245,23 @@ basketball-league-manager/
 │   ├── adr/                  # Mimari karar kayıtları
 │   ├── api.md                # REST API sözleşmesi
 │   └── testing/              # Mimari test planı
+├── scripts/                  # Demo sezonu betikleri (demo-sezon.sh, demo-sezon.ps1)
 ├── src/main/java/com/basketballleague/
 │   ├── config/               # RestApplication, DataSourceConfig
-│   ├── domain/               # FixtureGenerator, DomainException, record'lar
+│   ├── domain/               # FixtureGenerator, PointsPolicy, TieBreaker, DomainException, record'lar
 │   ├── dto/
 │   ├── entity/
+│   ├── exception/            # ExceptionMapper'lar, Problem Details
 │   ├── repository/
 │   ├── resource/
 │   └── service/
 ├── src/main/resources/
 │   ├── META-INF/persistence.xml
-│   └── db/migration/         # Flyway migration'ları
+│   └── db/migration/         # Flyway migration'ları (V1–V5)
+├── src/main/webapp/          # Sayfalar: index, teams, fixtures, admin (HTML/CSS/JS)
 ├── src/test/java/com/basketballleague/
-│   └── architecture/         # ArchUnit kuralları
+│   ├── architecture/         # ArchUnit kuralları
+│   └── integration/          # Testcontainers PostgreSQL 18 testleri (*IT)
 ├── .env.example              # Yerel ortam değişkenleri şablonu
 └── pom.xml
 ```
@@ -234,11 +279,10 @@ basketball-league-manager/
 | Maven Wrapper               | —                        | Derleme; ayrıca Maven kurmak gerekmez  |
 | JUnit 5 · AssertJ · Mockito | 5.14.4 · 3.27.7 · 5.24.0 | Birim testleri                         |
 | ArchUnit                    | 1.5.1                    | Mimari kuralların testi                |
-| JaCoCo                      | 0.8.15                   | Test kapsamı raporu                    |
-| Flyway (Maven eklentisi)    | 13.12.2                  | Şema migration'ları                    |
+| JaCoCo                      | 0.8.16                   | Test kapsamı raporu                    |
+| Flyway                      | 13.13.0                  | Şema migration'ları                    |
+| Testcontainers · EclipseLink | 2.0.5 · 5.0.0           | PostgreSQL 18 entegrasyon testleri     |
 | SLF4J + `slf4j-jdk14`       | 2.0.20                   | Loglama (ADR-0006)                     |
-
-**Planlanan:** Testcontainers (gerçek PostgreSQL ile entegrasyon testleri). Henüz `pom.xml`'de değildir.
 
 ---
 
@@ -345,17 +389,46 @@ curl http://localhost:8080/basketball-league/api/ping
 > Ortam değişkenlerinden biri eksikse veya veritabanına bağlanılamıyorsa uygulama yüklenmez ve
 > `/api/ping` **404** döner. Payara'nın konsol çıktısındaki dağıtım hatasına bakın.
 
+### 7. Demo sezonu (isteğe bağlı)
+
+Migration'lar yalnızca şemayı ve takımları yükler; sezon ve fikstür uygulamadan üretilir. Uygulama çalışırken
+ikinci bir terminalde şu betik, ada göre ilk altı takımla bir demo sezonu oluşturur ve fikstürünü üretir:
+
+```bash
+scripts/demo-sezon.sh          # macOS / Linux (curl ve jq gerekir)
+.\scripts\demo-sezon.ps1       # Windows PowerShell
+```
+
+Takım sayısı değiştirilebilir (`scripts/demo-sezon.sh 8`, `.\scripts\demo-sezon.ps1 -TeamCount 8`; 2-20 arası).
+Betik tekrar çalıştırılabilir: var olan sezonu kullanır, üretilmiş fikstürü yeniden üretmez. Sonrasında fikstür
+`http://localhost:8080/basketball-league/fixtures.html` adresinde görünür. Sayfayı VS Code "Go Live" ile değil,
+Payara üzerinden açın; API yalnızca Payara'da çalışır.
+
+Betik yerine yönetici panelinden (`admin.html`) de sezon kurulabilir; maç sonuçları ana sayfadaki
+(`index.html`) formdan girilip onaylanır. Bütün sayfalar [Sayfalar](#sayfalar) bölümündedir.
+
+> [!NOTE]
+> Windows "running scripts is disabled" derse betiği bu oturum için izin vererek çalıştırın:
+> `powershell -ExecutionPolicy Bypass -File .\scripts\demo-sezon.ps1`
+
 ---
 
 ## Testler ve kalite
 
 ```bash
-./mvnw -B clean verify        # macOS / Linux
-.\mvnw.cmd -B clean verify    # Windows
+./mvnw -B clean verify        # macOS / Linux (Docker gerekir: *IT entegrasyon testleri)
+.\mvnw.cmd -B clean verify    # Windows (Docker gerekir: *IT entegrasyon testleri)
 ```
 
-Bu komut derler, birim ve mimari testleri çalıştırır ve JaCoCo raporunu `target/site/jacoco/index.html`
-dosyasına yazar.
+Yalnızca birim ve mimari testleri Docker olmadan çalıştırmak için:
+
+```bash
+./mvnw -B test                # macOS / Linux
+.\mvnw.cmd -B test            # Windows
+```
+
+`verify` komutu derler, birim ve mimari testler ile Testcontainers PostgreSQL 18 entegrasyon testlerini (`*IT`)
+koşar ve JaCoCo raporunu `target/site/jacoco/index.html` dosyasına yazar.
 
 **Mimari testler** ([ArchitectureTest](src/test/java/com/basketballleague/architecture/ArchitectureTest.java))
 derleyicinin yakalayamadığı kuralları korur:
@@ -371,6 +444,32 @@ derleyicinin yakalayamadığı kuralları korur:
 
 **GitHub Actions:** `main` ve `dev`'e her push ve PR'da derleme ve testler (`Build`), CodeQL güvenlik taraması,
 PR'lara boyut ve alan etiketleri.
+
+### Statik analiz (SonarQube)
+
+Analiz yerel SonarQube Community 26.11 ile, varsayılan "Sonar way" kural seti ve kalite kapısıyla yapılır.
+Ayarlar `pom.xml`'dedir; sunucu adresi ve token komut satırından verilir, repoya yazılmaz:
+
+```bash
+./mvnw -B clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<token>
+```
+
+v0.5 sonucu (29 Kasım 2026, `dev` üzerinde):
+
+| Ölçüm                           | Sonuç                                              |
+| ------------------------------- | -------------------------------------------------- |
+| Quality Gate                    | Geçti                                              |
+| Güvenilirlik / Güvenlik / Bakım | A / A / A                                          |
+| Bug / Açık / Güvenlik noktası   | 0 / 0 / 0                                          |
+| Kod kokusu                      | 0                                                  |
+| Test kapsamı (Java)             | %91.7 (satır %92.3, dal %90.1)                     |
+| Tekrarlanan satır               | %0.8                                               |
+| Analiz edilen kod               | 7527 satır: Java 3333, JS 1922, CSS 1496, HTML 465 |
+
+![SonarQube v0.5 sonucu: Quality Gate geçti; güvenlik, güvenilirlik ve bakım A; kapsam %91.7, tekrar %0.8](docs/images/sonarqube-v0.5.png)
+
+Arayüz JS'i bug ve kod kokusu için taranır ama birim testi olmadığından kapsam hesabına girmez; kapsam
+yalnızca Java'yı ölçer. Kapsam raporu `verify` ile `target/site/jacoco/index.html` dosyasına da yazılır.
 
 ---
 
@@ -388,14 +487,15 @@ yalnızca sunucu logundadır.
 | Kayıt bulunamadı                         | 404      | kayda özel, ör. `TEAM_NOT_FOUND`            | DEBUG                               |
 | Desteklenmeyen yöntem veya içerik türü   | 405, 415 | `HTTP_405`, `HTTP_415` …                    | DEBUG                               |
 | İş kuralı ihlali (`DomainException`)     | 409      | kurala özel, ör. `INVALID_FIXTURE_INPUT`    | INFO                                |
+| Eşzamanlı güncelleme (optimistic lock)   | 409      | `CONCURRENT_UPDATE`                         | INFO                                |
+| Veri bütünlüğü ihlali (unique, FK)       | 409      | `DATA_CONFLICT`                             | WARN                                |
 | Beklenmeyen hata                         | 500      | `INTERNAL_ERROR`                            | ERROR (stack trace yalnızca burada) |
 
 - `code` kalıcıdır; istemci karar verirken `detail` metnine değil `code`'a bakar. İş kuralı kodlarının tam
   listesi [`ErrorCode`](src/main/java/com/basketballleague/domain/ErrorCode.java)'dadır, Türkçe `detail`
   metinleri `ProblemCatalog`'dadır.
-- **Henüz yok ([#13](https://github.com/software-lecture-labs/basketball-league-manager/issues/13)):**
-  eşzamanlı güncelleme çakışması (optimistic lock) ve veri bütünlüğü ihlali (unique, foreign key) için 409
-  yanıtları. Şimdilik bu durumlar 500 döner.
+- Eşzamanlı güncelleme ve veri bütünlüğü hataları commit sırasında transaction istisnalarına sarılı gelebilir;
+  sebep zinciri taranır. Kısıt adı ve SQL mesajı istemciye gönderilmez, yalnızca sunucu loguna yazılır.
 - Loglama SLF4J API ve `slf4j-jdk14` bağlayıcısıyla yapılır; loglar Payara'nın `java.util.logging` altyapısına,
   yani sunucu konsoluna ve log dosyasına yazılır. `System.out` ve `printStackTrace` kullanılmaz (ArchUnit kuralı).
 
@@ -413,26 +513,23 @@ yalnızca sunucu logundadır.
 
 ## Veri kaynağı
 
-Takım verisi elle hazırlanıp Flyway seed migration'ına yazılır
-(`V2__seed_euroleague_2025_26_teams.sql`). Otomatik veri çekme veya canlı veri API'si kullanılmaz.
+Takım ve kadro verisi, kaynak sayfaların sabit sürümlerinden bir kez hazırlanıp Flyway seed migration'larına
+yazıldı (`V2__seed_euroleague_2025_26_teams.sql`, `V5__seed_euroleague_2025_26_rosters.sql`). Uygulama veri
+çekmez; canlı veri API'si kullanılmaz.
 
 | Bilgi                      | Değer                                                                                          |
 | -------------------------- | ---------------------------------------------------------------------------------------------- |
 | Referans sezonu            | EuroLeague 2025-26 (30 Eylül 2025 - 24 Mayıs 2026), normal sezonun 20 kulübü                   |
-| Kaynak                     | [Wikipedia: 2025–26 EuroLeague](https://en.wikipedia.org/wiki/2025%E2%80%9326_EuroLeague), "Qualified teams" |
-| Alınma tarihi              | 20 Kasım 2026                                                                                  |
-| Veri sürümü                | `euroleague-2025-26-teams-v1`                                                                  |
+| Takım kaynağı              | [Wikipedia: 2025–26 EuroLeague](https://en.wikipedia.org/wiki/2025%E2%80%9326_EuroLeague), "Qualified teams" |
+| Kadro referans tarihi      | 1 Ocak 2026                                                                                    |
+| Kadro kaynağı              | Her kulübün Wikipedia makalesindeki "Current roster" tablosunun bu tarihten önceki son sürümü (beş kulüpte tabloyu taşıyan sezon makalesi); sabit sürüm bağlantıları V5'in başında |
+| Alınma tarihi              | Takımlar 20 Kasım 2026, kadrolar 25 Kasım 2026                                                 |
+| Veri sürümü                | `euroleague-2025-26-teams-v1`, `euroleague-2025-26-rosters-v1`                                 |
 | Takım alanları             | Ad (kaynaktaki yazımıyla, sponsorsuz), şehir (Türkçe yerleşik yazımıyla)                       |
-| Kadrolar                   | Henüz yok; referans tarihi seçilince ayrı bir migration ile eklenecek                          |
-| Oyuncu alanları            | Ad, soyad, forma numarası, pozisyon                                                            |
+| Oyuncu alanları            | Ad, soyad, forma numarası, pozisyon; 20 kulüp, 332 oyuncu                                      |
+| Pozisyon eşlemesi          | PG, SG, SF, PF, C aynen; "X/Y" için ilk rol; G → SG, F → SF, GF → SF, FC → PF, CG → SG          |
+| "00" forma numarası        | Kaynakta bir oyuncu (Armando Bacot) "00"; sayı sütunu "00" ile "0"ı ayıramadığı için 0           |
 | Maç sonuçları, transferler | Uygulamada üretilen demo verisi; resmî EuroLeague sonucu değildir                              |
-
------------------------------------- | ---------------------------------------------------------------------- |
-| Kapsam                               | Tek EuroLeague sezonu, o sezonda tek bir referans tarihindeki kadrolar |
-| Oyuncu alanları                      | Ad, soyad, forma numarası, pozisyon                                    |
-| Referans sezonu ve tarihi            | Henüz seçilmedi (seed PR'ında eklenecek)                               |
-| Kaynak bağlantıları ve alınma tarihi | Seed PR'ında eklenecek                                                 |
-| Maç sonuçları, transferler           | Uygulamada üretilen demo verisi                                        |
 
 ---
 
@@ -441,7 +538,9 @@ Takım verisi elle hazırlanıp Flyway seed migration'ına yazılır
 | ADR                                                     | Konu                                                               | Durum        |
 | ------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | [ADR-0001](docs/adr/0001-katmanli-mimari.md)            | Katmanlı monolit, EuroLeague veri kapsamı, puan durumunu hesaplama | Kabul edildi |
-| [ADR-0002](docs/adr/0002-jakarta-ee-ve-payara-micro.md) | Jakarta EE 11 Web Profile ve Payara Micro                          | Önerildi     |
+| [ADR-0002](docs/adr/0002-jakarta-ee-ve-payara-micro.md) | Jakarta EE 11 Web Profile ve Payara Micro                          | Kabul edildi |
+| [ADR-0003](docs/adr/0003-entity-domain-modeli.md)       | Entity'ler domain nesnesi, sezon ve maç durum makineleri           | Kabul edildi |
+| [ADR-0004](docs/adr/0004-mac-onayi-transaction.md)      | Maç sonucu, onay transaction'ı ve eşzamanlı değişiklikler          | Kabul edildi |
 | [ADR-0006](docs/adr/0006-hata-yonetimi-ve-loglama.md)   | Hata yönetimi ve loglama politikası                                | Kabul edildi |
 | [ADR-0008](docs/adr/0008-fikstur-algoritmasi.md)        | Fikstür üretimi için circle method                                 | Kabul edildi |
 

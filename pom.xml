@@ -26,18 +26,32 @@
         <archunit.version>1.5.1</archunit.version>
         <slf4j.version>2.0.20</slf4j.version>
         <!-- Test-only implementations; versions match the ones bundled in Payara Micro 7.2026.9. -->
-        <jersey.version>4.0.2</jersey.version>
-        <hibernate-validator.version>9.0.1.Final</hibernate-validator.version>
+        <jersey.version>4.0.3</jersey.version>
+        <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
         <expressly.version>6.0.0</expressly.version>
-        <yasson.version>3.0.4</yasson.version>
+        <yasson.version>3.0.5</yasson.version>
+        <eclipselink.version>5.0.0</eclipselink.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
 
         <!-- Plugins -->
-        <flyway.version>13.12.2</flyway.version>
+        <flyway.version>13.13.0</flyway.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
-        <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
         <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
-        <jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+
+        <!-- SonarQube analysis; the server URL and token come from the command line, never from this file. -->
+        <sonar.projectKey>basketball-league-manager</sonar.projectKey>
+        <sonar.projectName>Basketball League Manager</sonar.projectName>
+        <sonar.sources>src/main/java,src/main/resources,src/main/webapp,pom.xml</sonar.sources>
+        <!-- Coverage is read from target/site/jacoco/jacoco.xml, the scanner's default and JaCoCo's output. -->
+        <!-- The UI scripts have no unit tests; they are still analysed for bugs and smells, only not for coverage. -->
+        <sonar.coverage.exclusions>src/main/webapp/**</sonar.coverage.exclusions>
+        <!-- Our hand-written IIFE scripts look like bundles to the scanner, which would skip them silently. -->
+        <sonar.javascript.detectBundles>false</sonar.javascript.detectBundles>
     </properties>
 
     <dependencyManagement>
@@ -53,6 +67,13 @@
                 <groupId>org.mockito</groupId>
                 <artifactId>mockito-bom</artifactId>
                 <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -142,10 +163,50 @@
             <version>${yasson.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Payara's JPA provider; verifies entity mappings, queries and locking against PostgreSQL without Payara. -->
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>org.eclipse.persistence.jpa</artifactId>
+            <version>${eclipselink.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>${flyway.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>${flyway.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
         <finalName>basketball-league</finalName>
+
+        <pluginManagement>
+            <plugins>
+                <!-- Pinned so `./mvnw sonar:sonar` resolves the same scanner on every machine. -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
 
         <plugins>
             <plugin>
@@ -202,6 +263,23 @@
                     <!-- @{argLine} keeps the JaCoCo agent; Mockito is loaded as an agent instead of self-attaching. -->
                     <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
                 </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${maven-failsafe-plugin.version}</version>
+                <configuration>
+                    <argLine>@{argLine} -Xshare:off</argLine>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>

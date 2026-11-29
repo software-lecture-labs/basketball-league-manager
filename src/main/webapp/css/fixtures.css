@@ -1,0 +1,572 @@
+/* Fikstür sayfası düzeni ve bileşenleri. teams.css tasarım sistemini temel alır. */
+
+.fixtures-layout {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem var(--gutter) 3rem;
+}
+
+.fixtures-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--line-strong);
+}
+
+.fixtures-subtitle {
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+/* Durum Filtre Butonları (Tümü, Oynanmamış, Oynanmış) */
+.filter-group {
+    display: inline-flex;
+    max-width: 100%;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 3px;
+    gap: 2px;
+}
+
+.filter-btn {
+    background: none;
+    border: 0;
+    padding: 0.45rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.filter-btn:hover {
+    color: var(--ink);
+    background: var(--paper);
+}
+
+.filter-btn.active,
+.filter-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--sheet);
+}
+
+/* Hafta Navigasyon Çubuğu */
+.rounds-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 2rem;
+    padding: 0.5rem 0;
+}
+
+.round-nav-btn,
+.view-all-btn {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 120ms, background 120ms;
+}
+
+.round-nav-btn:hover:not(:disabled),
+.view-all-btn:hover {
+    background: var(--paper);
+    border-color: var(--line-strong);
+}
+
+.round-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.view-all-btn.active {
+    background: var(--clock);
+    color: var(--ink);
+    border-color: var(--clock);
+    font-weight: 700;
+}
+
+.rounds-scroll-container {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: 0.25rem 0;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    flex: 1;
+}
+
+.round-tab {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 120ms, color 120ms, background 120ms;
+}
+
+.round-tab:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+}
+
+.round-tab[aria-selected="true"] {
+    background: var(--sheet);
+    color: var(--ink);
+    border-color: var(--clock);
+    box-shadow: inset 0 -3px 0 var(--clock);
+    font-weight: 700;
+}
+
+/* Hafta Kartı / Bölümü */
+.round-section {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: 2rem;
+}
+
+.round-section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.round-section-title {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    color: var(--ink);
+}
+
+.round-meta {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.bye-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-control);
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+/* Maç Listesi ve Kartları */
+.matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 1rem;
+}
+
+.match-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    border-left: 4px solid transparent;
+    transition: background 120ms ease, border-color 120ms ease;
+}
+
+.match-card:hover {
+    background: #eef0eb;
+    border-color: var(--line-strong);
+}
+
+/* Oynanmış vs Oynanmamış kart sol sınır rengi */
+.match-card.is-scheduled {
+    border-left-color: #8c97aa;
+}
+
+.match-card.is-finished {
+    border-left-color: #2b7a4b;
+}
+
+.match-card.is-live {
+    border-left-color: #d9381e;
+    background: #fff8f5;
+}
+
+/* Takım Bölümü (Ev Sahibi ve Deplasman) */
+.team-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.team-entry.home {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.team-entry.away {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.team-text {
+    min-width: 0;
+}
+
+.team-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+}
+
+.team-city {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    line-height: 1.2;
+}
+
+/* Maç Ortası: Durum ve VS */
+.match-status-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 90px;
+}
+
+.vs-badge {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+}
+
+/* Durum Rozetleri */
+.status-pill {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: 3px;
+    line-height: 1.2;
+}
+
+.status-pill.scheduled {
+    background: #e2e5dc;
+    color: #4d586b;
+}
+
+.status-pill.finished {
+    background: #e1f2e6;
+    color: #1e663a;
+}
+
+.status-pill.live {
+    background: #fae4df;
+    color: #c0321a;
+    animation: livePulse 2s infinite ease-in-out;
+}
+
+.match-detail-button,
+.dialog-close {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--sheet);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.match-detail-button {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.match-detail-button:hover,
+.dialog-close:hover {
+    background: var(--paper);
+    border-color: var(--line-strong);
+}
+
+.game-detail-dialog {
+    width: min(900px, calc(100vw - 2rem));
+    max-height: min(90vh, 900px);
+    overflow-y: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1px solid var(--line-strong);
+    border-top: 5px solid var(--clock);
+    border-radius: var(--radius-card);
+}
+
+.game-detail-dialog::backdrop {
+    background: rgb(20 27 38 / 65%);
+}
+
+.game-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.game-detail-header h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.8rem;
+}
+
+.dialog-close {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.4rem;
+}
+
+.game-detail-meta {
+    color: var(--ink-soft);
+}
+
+.game-detail-empty {
+    color: var(--ink-soft);
+    padding: 0.75rem 1rem;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-control);
+}
+
+.game-detail-score {
+    margin: 0.75rem 0;
+    font-family: var(--display);
+    font-size: 2.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.game-detail-section {
+    margin-top: 1.25rem;
+}
+
+.game-detail-section h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1rem;
+}
+
+.game-detail-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-detail-table th,
+.game-detail-table td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+.game-detail-table thead th {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+}
+
+.game-detail-table th,
+.game-detail-table td {
+    overflow-wrap: anywhere;
+}
+
+.quarter-score-table th:first-child,
+.quarter-score-table td:first-child {
+    width: 38%;
+}
+
+.game-detail-table:not(.quarter-score-table) th:first-child,
+.game-detail-table:not(.quarter-score-table) td:first-child {
+    width: 62%;
+}
+
+.game-detail-table:not(.quarter-score-table) th:nth-child(2),
+.game-detail-table:not(.quarter-score-table) td:nth-child(2) {
+    width: 24%;
+}
+
+.game-detail-table:not(.quarter-score-table) th:last-child,
+.game-detail-table:not(.quarter-score-table) td:last-child {
+    width: 14%;
+    text-align: right;
+}
+
+.score-total {
+    font-weight: 700;
+}
+
+.player-score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.result-entry-error {
+    color: #a3211b;
+    font-weight: 600;
+}
+
+@keyframes livePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+@media (max-width: 760px) {
+    .rounds-toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .rounds-scroll-container {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .round-nav-btn,
+    .view-all-btn {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .view-all-btn {
+        grid-column: 1 / -1;
+    }
+
+    .filter-group {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .filter-btn {
+        min-width: 0;
+        padding: 0.45rem 0.35rem;
+        font-size: 0.8rem;
+    }
+
+    .matches-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .match-card {
+        padding: 0.85rem;
+        gap: 0.65rem;
+    }
+
+    .team-name {
+        font-size: 0.875rem;
+    }
+
+    .match-status-col {
+        min-width: 0;
+    }
+
+    .player-score-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .game-detail-table th,
+    .game-detail-table td {
+        padding: 0.45rem 0.35rem;
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .match-card {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 0.35rem;
+        padding: 0.7rem 0.5rem;
+    }
+
+    .team-entry {
+        gap: 0.35rem;
+    }
+
+    .team-entry .badge {
+        width: 1.85rem;
+        height: 1.85rem;
+        font-size: 0.8rem;
+    }
+
+    .match-status-col {
+        max-width: 5.25rem;
+    }
+
+    .match-detail-button {
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-btn,
+    .round-nav-btn,
+    .view-all-btn,
+    .round-tab,
+    .match-card {
+        transition: none;
+    }
+
+    .status-pill.live {
+        animation: none;
+    }
+}

@@ -466,6 +466,8 @@ v0.5 sonucu (28 Kasım 2026):
 | Tekrarlanan satır               | %0.8                                               |
 | Analiz edilen kod               | 7527 satır: Java 3333, JS 1922, CSS 1496, HTML 465 |
 
+![SonarQube v0.5 sonucu: Quality Gate geçti; güvenlik, güvenilirlik ve bakım A; kapsam %91.7, tekrar %0.8](docs/images/sonarqube-v0.5.png)
+
 Arayüz JS'i bug ve kod kokusu için taranır ama birim testi olmadığından kapsam hesabına girmez; kapsam
 yalnızca Java'yı ölçer. Kapsam raporu `verify` ile `target/site/jacoco/index.html` dosyasına da yazılır.
 

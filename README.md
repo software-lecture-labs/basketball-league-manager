@@ -49,7 +49,7 @@ Yönetici veriyi girer, sistem hesaplar, herkes güncel tabloyu görür.
 | Takım sezon özeti          | ✔         | Takımın sezondaki puan durumu satırı ve son beş onaylı maçı.                       |
 | Takım ve oyuncu güncelleme | Planlandı | Kayıtlar şimdilik yalnızca eklenir.                                                |
 | Hafif canlı skor           | Kısmen    | `LIVE` durumu ve çeyrek girişi var; birkaç saniyede bir yenilenen canlı sayfa yok. |
-| Transfer                   | Planlandı | Oyuncunun takımı ve transfer kaydı aynı transaction içinde değişecek.              |
+| Transfer                   | ✔️        | Oyuncunun takımı ve forma numarası güncellenir; transfer geçmişi aynı transaction içinde kaydedilir. |
 | İstatistik liderleri       | Planlandı | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç).     |
 
 ### Sayfalar
@@ -216,8 +216,8 @@ sequenceDiagram
     end
 ```
 
-Transfer, ikinci bir çok kayıtlı transaction örneği olarak planlandı (oyuncunun takımı ve transfer kaydı birlikte
-değişir); bu sürümde yoktur.
+Transfer, oyuncunun takımını ve forma numarasını günceller ve değiştirilemez transfer geçmişini aynı transaction
+içinde kaydeder. Hata durumunda iki değişiklik birlikte geri alınır.
 
 ### SOLID
 

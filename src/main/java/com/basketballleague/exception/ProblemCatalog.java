@@ -41,6 +41,8 @@ final class ProblemCatalog {
             case OVERTIME_REQUIRED ->
                     "Berabere biten maç tamamlanamaz; eşitlik bozulana kadar uzatma çeyreği girilmelidir.";
             case PLAYER_NOT_IN_GAME -> "Oyuncu bu maçta oynayan takımlardan birinin kadrosunda değil.";
+            case PLAYER_NOT_FOUND -> "İstenen oyuncu bulunamadı.";
+            case SAME_TEAM_TRANSFER -> "Oyuncu zaten bu takımda yer alıyor; aynı takıma transfer edilemez.";
             case SCORE_MISMATCH -> "Çeyrek toplamları veya oyuncu sayıları maç skoruyla uyuşmuyor.";
             case INVALID_PLAYER_POINTS ->
                     "Her oyuncu sayısı kaydında oyuncu ve takım zorunludur, sayı negatif olamaz ve bir oyuncu "

@@ -10,6 +10,7 @@
         <class>com.basketballleague.entity.Player</class>
         <class>com.basketballleague.entity.Season</class>
         <class>com.basketballleague.entity.Game</class>
+        <class>com.basketballleague.entity.Transfer</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <shared-cache-mode>NONE</shared-cache-mode>
         <properties>

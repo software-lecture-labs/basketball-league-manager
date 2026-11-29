@@ -1,6 +1,7 @@
 package com.basketballleague.entity;
 
 import com.basketballleague.domain.InvalidPlayerException;
+import com.basketballleague.domain.SameTeamTransferException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -62,7 +63,11 @@ public class Player {
      * Moves this player to another team with the jersey number they will wear there.
      */
     public void transferTo(Team newTeam, int newJerseyNumber) {
-        assignToTeam(requireTeam(newTeam), newJerseyNumber);
+        Team target = requireTeam(newTeam);
+        if (this.team == target || this.team.equals(target)) {
+            throw new SameTeamTransferException("Player already belongs to team " + target.getName());
+        }
+        assignToTeam(target, newJerseyNumber);
     }
 
     public void assignJerseyNumber(int number) {

@@ -454,7 +454,7 @@ Ayarlar `pom.xml`'dedir; sunucu adresi ve token komut satırından verilir, repo
 ./mvnw -B clean verify sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<token>
 ```
 
-v0.5 sonucu (28 Kasım 2026):
+v0.5 sonucu (29 Kasım 2026, `dev` üzerinde):
 
 | Ölçüm                           | Sonuç                                              |
 | ------------------------------- | -------------------------------------------------- |

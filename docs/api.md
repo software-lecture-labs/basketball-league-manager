@@ -538,6 +538,10 @@ arasıdır, varsayılan 10). Onaylı maç istatistiği yoksa boş dizi (`[]`) d�
 
 Sıralama: `ppg` (yuvarlanmamış oran) → `totalPoints` (büyükten küçüğe) → `lastName` → `firstName` → `playerId`.
 
+Sezon içinde transfer edilen oyuncunun bütün onaylı maçları tek satırda toplanır ve `team` oyuncunun şu anki
+takımını gösterir. Maç günündeki takım `player_game_stats.team_id` içinde saklı kalır; geçmiş maç ayrıntıları
+değişmez.
+
 ```json
 200 OK
 [

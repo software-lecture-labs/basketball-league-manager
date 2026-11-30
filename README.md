@@ -49,7 +49,7 @@ Yönetici veriyi girer, sistem hesaplar, herkes güncel tabloyu görür.
 | Takım sezon özeti          | ✔         | Takımın sezondaki puan durumu satırı ve son beş onaylı maçı.                       |
 | Takım ve oyuncu güncelleme | Planlandı | Kayıtlar şimdilik yalnızca eklenir.                                                |
 | Hafif canlı skor           | ✔         | `LIVE` durumu, `"CANLI – 3. çeyrek"` göstergesi ve 5 saniyede bir yenilenen canlı sayfa. |
-| Transfer                   | ✔️        | Oyuncunun takımı ve forma numarası güncellenir; transfer geçmişi aynı transaction içinde kaydedilir. |
+| Transfer                   | ✔         | Oyuncunun takımı ve forma numarası güncellenir; transfer geçmişi aynı transaction içinde kaydedilir. |
 | İstatistik liderleri       | ✔         | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç); tek sorguda ilk 10.   |
 
 ### Sayfalar

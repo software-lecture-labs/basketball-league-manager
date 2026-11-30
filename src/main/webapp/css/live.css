@@ -1,0 +1,517 @@
+/* Canlı maç sayfası düzeni ve bileşenleri. teams.css tasarım sistemini temel alır. */
+
+.live-layout {
+    flex: 1;
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 2rem var(--gutter) 3rem;
+}
+
+.live-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid var(--line-strong);
+}
+
+.live-subtitle {
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.live-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+}
+
+.poll-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+}
+
+.poll-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.45rem 0.75rem;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.poll-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #2b7a4b;
+    flex-shrink: 0;
+    animation: livePulse 2s infinite ease-in-out;
+}
+
+.poll-status.is-paused .poll-dot {
+    background: #8c97aa;
+    animation: none;
+}
+
+.poll-buttons {
+    display: inline-flex;
+    gap: 0.45rem;
+}
+
+.live-control-btn {
+    min-height: 2.4rem;
+    padding: 0.4rem 0.85rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.live-control-btn:hover:not(:disabled) {
+    background: var(--paper);
+    border-color: var(--line-strong);
+}
+
+.live-control-btn-primary {
+    color: var(--sheet);
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.live-control-btn-primary:hover:not(:disabled) {
+    background: #253453;
+}
+
+.live-control-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.live-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
+    margin-top: 1.5rem;
+    align-items: start;
+}
+
+.live-list-panel,
+.live-detail-panel {
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+
+.live-panel-head {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.live-panel-head h2 {
+    font-size: 1.75rem;
+}
+
+.live-count {
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-empty {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-control);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+}
+
+.live-games-list {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+}
+
+.live-game-card {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid #d9381e;
+    border-radius: var(--radius-control);
+    padding: 0.75rem 0.9rem;
+    cursor: pointer;
+    display: grid;
+    gap: 0.5rem;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.live-game-card:hover {
+    background: #eef0eb;
+    border-color: var(--line-strong);
+    border-left-color: #d9381e;
+}
+
+.live-game-card[aria-current="true"] {
+    background: #fff8f5;
+    border-color: var(--line-strong);
+    border-left: 4px solid var(--clock);
+}
+
+.live-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+}
+
+.live-period-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: #e2e5dc;
+    color: #4d586b;
+}
+
+.live-period-pill.is-live {
+    background: #fae4df;
+    color: #b82913;
+}
+
+.live-period-pill.is-live::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #d9381e;
+    animation: livePulse 1.6s infinite ease-in-out;
+}
+
+.live-period-pill.is-finished {
+    background: #e1f2e6;
+    color: #1e663a;
+}
+
+.live-card-teams {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.live-card-row {
+    display: grid;
+    grid-template-columns: 1.65rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.live-card-row .badge {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 0.7rem;
+}
+
+.live-card-team {
+    font-weight: 600;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.live-card-score {
+    font: 800 1.35rem/1 var(--display);
+    font-variant-numeric: tabular-nums;
+}
+
+.watch-picker {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.35rem;
+}
+
+.watch-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.watch-picker select {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+}
+
+.watch-picker select:disabled {
+    background: var(--paper);
+    color: var(--ink-soft);
+}
+
+/* Detay Skor Panosu */
+.detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.detail-meta {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.live-scoreboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.75rem, 2.5vw, 1.75rem);
+    margin: 1.25rem 0;
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+}
+
+.live-team {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.live-team.home {
+    justify-content: flex-end;
+    text-align: right;
+}
+
+.live-team.away {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.live-team-text {
+    min-width: 0;
+}
+
+.live-team-name {
+    display: block;
+    font: 800 clamp(1.25rem, 2.6vw, 1.75rem)/1.05 var(--display);
+    overflow-wrap: anywhere;
+}
+
+.live-team-city {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+}
+
+.live-score-box {
+    text-align: center;
+    min-width: 7.5rem;
+}
+
+.live-score-numbers {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    font: 800 clamp(2.5rem, 5vw, 3.6rem)/1 var(--display);
+    font-variant-numeric: tabular-nums;
+}
+
+.live-score-sep {
+    color: var(--ink-soft);
+}
+
+.live-quarter-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.detail-section {
+    margin-top: 1.5rem;
+}
+
+.detail-section h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1rem;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.quarter-breakdown {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.quarter-breakdown th,
+.quarter-breakdown td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+}
+
+.quarter-breakdown th:first-child,
+.quarter-breakdown td:first-child {
+    text-align: left;
+    font-weight: 600;
+}
+
+.quarter-breakdown thead th {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.quarter-breakdown th.is-active-quarter,
+.quarter-breakdown td.is-active-quarter {
+    background: #fff8f5;
+    color: #b82913;
+    font-weight: 700;
+}
+
+.quarter-breakdown .col-total {
+    font-weight: 800;
+}
+
+.live-players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.live-player-card h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+.live-players-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-players-table th,
+.live-players-table td {
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+.live-players-table th:last-child,
+.live-players-table td:last-child {
+    text-align: right;
+    font-weight: 700;
+}
+
+.live-players-empty {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-control);
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+}
+
+@keyframes livePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+@media (max-width: 920px) {
+    .live-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 680px) {
+    .live-scoreboard {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+    }
+
+    .live-team.home,
+    .live-team.away {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .live-team.home {
+        flex-direction: row-reverse;
+    }
+
+    .live-players-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 420px) {
+    .live-layout {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poll-dot,
+    .live-period-pill.is-live::before {
+        animation: none;
+    }
+
+    .live-game-card {
+        transition: none;
+    }
+}

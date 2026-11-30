@@ -268,6 +268,13 @@
                 showGameDetails(game.id);
             });
             centerCol.appendChild(detailButton);
+            if (status === 'LIVE') {
+                var liveLink = document.createElement('a');
+                liveLink.className = 'live-watch-link';
+                liveLink.href = 'live.html?gameId=' + game.id;
+                liveLink.textContent = 'Canlı takip';
+                centerCol.appendChild(liveLink);
+            }
         }
 
         // Deplasman Takımı
@@ -411,8 +418,15 @@
 
         el.gameDetailContent.replaceChildren();
         el.gameDetailTitle.textContent = game.homeTeam.name + ' - ' + game.awayTeam.name;
+        var detailStatusText = STATUS_LABELS[game.status] || game.status;
+        if (game.status === 'LIVE' && quarters.length > 0) {
+            var currentQuarter = quarters[quarters.length - 1].quarterNo;
+            detailStatusText = currentQuarter <= 4
+                ? 'CANLI – ' + currentQuarter + '. çeyrek'
+                : 'CANLI – ' + (currentQuarter - 4) + '. uzatma';
+        }
         appendText(el.gameDetailContent, 'p', 'game-detail-meta',
-            game.roundNumber + '. Hafta · ' + (STATUS_LABELS[game.status] || game.status));
+            game.roundNumber + '. Hafta · ' + detailStatusText);
         appendText(el.gameDetailContent, 'p', 'game-detail-score',
             homeTotal === null ? 'Skor girilmedi' : homeTotal + ' - ' + awayTotal);
         el.gameDetailContent.appendChild(renderQuarterScores(game));

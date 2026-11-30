@@ -19,10 +19,10 @@
 
         <!-- Dependencies -->
         <jakartaee-web-api.version>11.0.0</jakartaee-web-api.version>
-        <postgresql.version>42.7.14</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <junit.version>5.14.4</junit.version>
         <assertj.version>3.27.7</assertj.version>
-        <mockito.version>5.24.0</mockito.version>
+        <mockito.version>5.25.0</mockito.version>
         <archunit.version>1.5.1</archunit.version>
         <slf4j.version>2.0.20</slf4j.version>
         <!-- Test-only implementations; versions match the ones bundled in Payara Micro 7.2026.9. -->
@@ -30,7 +30,7 @@
         <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
         <expressly.version>6.0.0</expressly.version>
         <yasson.version>3.0.5</yasson.version>
-        <eclipselink.version>5.0.0</eclipselink.version>
+        <eclipselink.version>5.0.2</eclipselink.version>
         <testcontainers.version>2.0.5</testcontainers.version>
 
         <!-- Plugins -->

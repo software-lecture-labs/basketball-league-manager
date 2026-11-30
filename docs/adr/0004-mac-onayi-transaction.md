@@ -75,6 +75,11 @@ yazar. Toplamlar `Math.addExact` ile hesaplanır; taşma sessizce geçmez.
 4. Karşılaştırmadan sonra başka bir istek araya girerse commit sırasındaki sürüm denetimi
    `OptimisticLockException` üretir. Bu da 409 `CONCURRENT_UPDATE` olur (ADR-0006, #13).
 
+Bu karar canlı skor yazımlarını da kapsar: `LIVE` maçın çeyrek skoru ve oyuncu sayısı değişiklikleri aynı
+`Game` sürümünü artırır; çakışma 409 `CONCURRENT_UPDATE` olur. İyimser yaklaşımın alternatifleri aşağıda
+değerlendirilmiştir. Canlı skor sayfası (#73) aynı uç noktaları kullanır ve modeli değiştirmez; bu yüzden ayrı
+ADR gerekmez.
+
 ### Transaction ve geri alma
 
 - `GameService.confirm` tek bir `@Transactional` (`REQUIRED`) metottur. Yükleme, doğrulama ve durum değişikliği

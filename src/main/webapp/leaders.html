@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>İstatistik Liderleri - Basketbol Ligi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/teams.css">
+    <link rel="stylesheet" href="css/leaders.css">
+    <script src="js/leaders.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <a class="masthead-title" href="index.html">Basketbol Ligi</a>
+    <nav aria-label="Bölümler">
+        <a href="index.html">Puan Durumu</a>
+        <a href="teams.html">Takımlar</a>
+        <a href="fixtures.html">Fikstür</a>
+        <a href="leaders.html" aria-current="page">Liderler</a>
+        <a href="admin.html">Yönetici</a>
+    </nav>
+</header>
+
+<main class="leaders-layout">
+    <section class="sheet leaders-panel" aria-labelledby="leaders-heading">
+        <header class="leaders-head">
+            <div>
+                <p class="section-eyebrow">İSTATİSTİK LİDERLERİ</p>
+                <h1 id="leaders-heading">Sayı Liderleri (İlk 10)</h1>
+                <p class="leaders-subtitle" id="leaders-subtitle">Sezonlar yükleniyor...</p>
+            </div>
+            <label class="season-picker" for="season-select">
+                Sezon
+                <select id="season-select" disabled>
+                    <option value="">Sezonlar yükleniyor...</option>
+                </select>
+            </label>
+        </header>
+
+        <p class="notice" id="leaders-notice" role="status" aria-live="polite" hidden></p>
+        <p class="leaders-empty" id="leaders-empty" hidden>
+            Bu sezonda henüz onaylanmış maç istatistiği bulunmuyor.
+        </p>
+
+        <div class="table-scroll" id="leaders-table-wrap" hidden>
+            <table class="leaders-table" id="leaders-table">
+                <caption class="visually-hidden">Maç başı sayı ortalamasına göre ilk 10 oyuncu</caption>
+                <thead>
+                <tr>
+                    <th scope="col" class="col-rank" title="Sıra">#</th>
+                    <th scope="col" class="col-player">Oyuncu</th>
+                    <th scope="col" class="col-pos" title="Pozisyon">Poz</th>
+                    <th scope="col" class="col-team">Takım</th>
+                    <th scope="col" class="col-num" title="Oynanan onaylı maç">O</th>
+                    <th scope="col" class="col-num" title="Toplam sayı">Top.</th>
+                    <th scope="col" class="col-ppg" title="Maç başı sayı ortalaması">MBS (PPG)</th>
+                </tr>
+                </thead>
+                <tbody id="leaders-tbody"></tbody>
+            </table>
+        </div>
+
+        <footer class="leaders-legend">
+            <span>
+                Maç başı sayı ortalaması (PPG) = Toplam sayı / Oynanan maç ·
+                Yalnızca onaylı maçlar hesaplanır; eşitlikte toplam sayı ve ad sırası dikkate alınır.
+            </span>
+        </footer>
+    </section>
+</main>
+
+<footer class="footnote">
+    <p>
+        Başlangıç kadroları EuroLeague 2025-26 sezonundan alınmıştır. Skorlar ve liderlik istatistikleri
+        uygulamada onaylanan maçlardan hesaplanır; resmî EuroLeague verisi değildir.
+    </p>
+</footer>
+</body>
+</html>

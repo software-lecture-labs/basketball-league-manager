@@ -526,6 +526,41 @@ Sıralama: lig puanı → ikili averaj (aralarındaki maçlar) → genel averaj 
 Maç sonucu girişi ve onay ([ADR-0004](adr/0004-mac-onayi-transaction.md)) gelene kadar onaylı maç olmadığı için
 bütün satırlar sıfırdır.
 
+## İstatistik liderleri
+
+Maç başı sayı ortalaması (`ppg = totalPoints / gamesPlayed`, yarım yukarı 1 ondalık basamağa yuvarlanır) yalnızca
+sezonun `CONFIRMED` maçlarından tek toplulaştırma sorgusu ile hesaplanır; tembel yükleme (N+1) yapılmaz.
+
+### `GET /seasons/{id}/leaders`
+
+Sezonun en skorer oyuncularını maç başı sayı ortalamasına göre büyükten küçüğe listeler (`?limit=10`; `limit` 1–100
+arasıdır, varsayılan 10). Onaylı maç istatistiği yoksa boş dizi (`[]`) döner.
+
+Sıralama: `ppg` (yuvarlanmamış oran) → `totalPoints` (büyükten küçüğe) → `lastName` → `firstName` → `playerId`.
+
+```json
+200 OK
+[
+  {
+    "rank": 1,
+    "playerId": 7,
+    "firstName": "Shane",
+    "lastName": "Larkin",
+    "jerseyNumber": 3,
+    "position": "PG",
+    "team": { "id": 1, "name": "Anadolu Efes", "city": "İstanbul" },
+    "gamesPlayed": 5,
+    "totalPoints": 112,
+    "ppg": 22.4
+  }
+]
+```
+
+| Durum | `code` |
+| --- | --- |
+| 400 | `VALIDATION_FAILED` |
+| 404 | `SEASON_NOT_FOUND` |
+
 ## Bilinen sınırlar
 
 - Aynı ad veya forma numarası iki istekte aynı anda gönderilirse kontrolü ikisi de geçebilir; ikinci kayıt

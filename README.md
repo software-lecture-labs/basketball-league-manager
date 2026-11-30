@@ -50,7 +50,7 @@ Yönetici veriyi girer, sistem hesaplar, herkes güncel tabloyu görür.
 | Takım ve oyuncu güncelleme | Planlandı | Kayıtlar şimdilik yalnızca eklenir.                                                |
 | Hafif canlı skor           | Kısmen    | `LIVE` durumu ve çeyrek girişi var; birkaç saniyede bir yenilenen canlı sayfa yok. |
 | Transfer                   | ✔️        | Oyuncunun takımı ve forma numarası güncellenir; transfer geçmişi aynı transaction içinde kaydedilir. |
-| İstatistik liderleri       | Planlandı | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç).     |
+| İstatistik liderleri       | ✔         | Onaylı maçlardan maç başına sayı ortalaması (PPG = toplam sayı / oynanan maç); tek sorguda ilk 10.   |
 
 ### Sayfalar
 
@@ -62,6 +62,7 @@ Sayfalar aynı WAR içinde statik HTML/CSS/JS'tir ve REST API'yi çağırır; ad
 | Puan durumu     | `index.html`    | Sezon seçici, puan tablosu ve maç sonucu giriş formu (çeyrekler, oyuncu sayıları, onay). |
 | Takımlar        | `teams.html`    | Takım listesi, kadro, takımın sezon özeti ve son beş maçı.                               |
 | Fikstür         | `fixtures.html` | Haftalara göre maçlar, durum filtresi, çeyrek ve oyuncu sayılarını gösteren maç detayı.  |
+| Liderler        | `leaders.html`  | Sezon seçicili ve onaylı maçlara göre maç başı sayı ortalamasında ilk 10 oyuncu.         |
 | Yönetici paneli | `admin.html`    | Takım ve oyuncu ekleme, sezon oluşturma, sezona takım katma, fikstür üretme.             |
 
 > [!WARNING]

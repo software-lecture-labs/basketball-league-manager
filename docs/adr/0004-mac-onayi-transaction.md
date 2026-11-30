@@ -77,8 +77,8 @@ yazar. Toplamlar `Math.addExact` ile hesaplanır; taşma sessizce geçmez.
 
 Bu karar canlı skor yazımlarını da kapsar: `LIVE` maçın çeyrek skoru ve oyuncu sayısı değişiklikleri aynı
 `Game` sürümünü artırır; çakışma 409 `CONCURRENT_UPDATE` olur. İyimser yaklaşımın alternatifleri aşağıda
-değerlendirilmiştir. Canlı skor ekranının bu modeli değiştirip değiştirmediği ve ayrı ADR gerekip gerekmediği
-#64 kapsamında değerlendirilecektir.
+değerlendirilmiştir. Canlı skor sayfası (#73) aynı uç noktaları kullanır ve modeli değiştirmez; bu yüzden ayrı
+ADR gerekmez.
 
 ### Transaction ve geri alma
 

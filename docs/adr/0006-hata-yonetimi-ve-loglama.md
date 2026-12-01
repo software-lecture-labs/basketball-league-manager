@@ -121,7 +121,9 @@ Diğer kodlar ilgili özellikle birlikte gelir.
 Optimistic lock veya kısıt ihlali commit sırasında oluşursa, eşleyiciye doğrudan değil, transaction yöneticisinin
 veya `@Transactional` interceptor'ının istisnasına sarılmış olarak ulaşabilir. Hangi türle sarıldığı sunucuya
 bağlıdır ve spesifikasyonda tek tip tanımlanmamıştır. Eşleyiciler bu nedenle istisnanın sebep (`cause`) zincirine
-bakar. Payara'daki gerçek davranış, ilgili entegrasyon testleriyle (planlanan ADR-0005 kapsamı) doğrulanacaktır.
+bakar. Sebep zinciri `PersistenceConflictsTest` ile, gerçek PostgreSQL ve EclipseLink'in ürettiği istisnalar
+`RepositoryIntegrationIT` ve `SchemaAndMappingIT` ile doğrulanır (#47). Maç değişikliklerindeki sürüm kontrolü
+ADR-0004'tedir; ayrı bir eşzamanlılık ADR'si yazılmadı.
 
 ## Değerlendirilen Alternatifler
 
@@ -172,7 +174,7 @@ bakar. Payara'daki gerçek davranış, ilgili entegrasyon testleriyle (planlanan
 | `detail`, istisna mesajını veya SQL ayrıntısını içermez | Birim testleri | Mesajı bilinen bir istisnayla yanıt karşılaştırması |
 | JAX-RS'in kendi hataları durum kodunu korur | Birim testi + Payara üzerinde `curl` | Bilinmeyen yol 404, desteklenmeyen metot 405 |
 | Bean Validation ihlali alan listesiyle 400 döner | Birim testi + Payara üzerinde `curl` | Eksik alanlı istek |
-| Optimistic lock ve kısıt ihlali 409 döner | Entegrasyon testleri (Testcontainers) | Planlanan ADR-0005 ve ilgili özellik çalışmaları |
+| Optimistic lock ve kısıt ihlali 409 döner | Birim + entegrasyon testleri (Testcontainers) | `PersistenceConflictsTest`, `UnexpectedExceptionMapperTest`, `RepositoryIntegrationIT`; maç sürümü için `GameServiceIT` (ADR-0004) |
 | Eşleyiciler yalnızca `exception` paketinde; `exception` yalnızca `domain` ve `dto`'ya bağımlı | ArchUnit | Mimari testlerdeki katman kuralı |
 | Standart akışlar kullanılmaz | ArchUnit | Standart akış kuralı |
 

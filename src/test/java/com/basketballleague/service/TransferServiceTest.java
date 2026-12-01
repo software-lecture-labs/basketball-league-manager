@@ -1,11 +1,15 @@
 package com.basketballleague.service;
 
+import static com.basketballleague.support.EntityIds.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.basketballleague.domain.JerseyNumberTakenException;
@@ -63,8 +67,7 @@ class TransferServiceTest {
         when(playerRepository.save(player)).thenReturn(player);
         when(transferRepository.save(any(Transfer.class))).thenAnswer(inv -> {
             final Transfer t = inv.getArgument(0);
-            setId(t, 50L);
-            return t;
+            return withId(t, 50L);
         });
 
         final TransferResponse response = transferService.transferPlayer(10L, new TransferPlayerRequest(2L, 11));
@@ -132,8 +135,7 @@ class TransferServiceTest {
         final Team fromTeam = teamWithId(1L, "Anadolu Efes", "İstanbul");
         final Team toTeam = teamWithId(2L, "Fenerbahçe", "İstanbul");
         final Player player = playerWithId(10L, toTeam, "Shane", "Larkin", 11, Position.PG);
-        final Transfer transfer = new Transfer(player, fromTeam, toTeam, 11, FIXED_NOW);
-        setId(transfer, 50L);
+        final Transfer transfer = withId(new Transfer(player, fromTeam, toTeam, 11, FIXED_NOW), 50L);
 
         when(transferRepository.findPage(0, 20)).thenReturn(List.of(transfer));
         when(transferRepository.count()).thenReturn(1L);
@@ -145,25 +147,45 @@ class TransferServiceTest {
         assertThat(page.items().getFirst().id()).isEqualTo(50L);
     }
 
+    @Test
+    void listsTransfersOfOnePlayerFromTheRequestedPage() {
+        final Team fromTeam = teamWithId(1L, "Anadolu Efes", "İstanbul");
+        final Team toTeam = teamWithId(2L, "Fenerbahçe", "İstanbul");
+        final Player player = playerWithId(10L, toTeam, "Shane", "Larkin", 11, Position.PG);
+        final Transfer transfer = withId(new Transfer(player, fromTeam, toTeam, 11, FIXED_NOW), 50L);
+
+        when(playerRepository.findById(10L)).thenReturn(Optional.of(player));
+        when(transferRepository.findPageByPlayerId(10L, 20, 20)).thenReturn(List.of(transfer));
+        when(transferRepository.countByPlayerId(10L)).thenReturn(21L);
+
+        final PageResponse<TransferResponse> page = transferService.listPlayerTransfers(10L, 1, 20);
+
+        assertThat(page.page()).isEqualTo(1);
+        assertThat(page.totalItems()).isEqualTo(21L);
+        assertThat(page.items()).extracting(TransferResponse::id).containsExactly(50L);
+    }
+
+    @Test
+    void listingTransfersOfAnUnknownPlayerFailsWithoutQueryingHistory() {
+        when(playerRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> transferService.listPlayerTransfers(99L, 0, 20))
+                .isInstanceOf(PlayerNotFoundException.class);
+        verify(transferRepository, never()).findPageByPlayerId(anyLong(), anyInt(), anyInt());
+    }
+
+    @Test
+    void rejectsAMissingRequestBeforeTouchingTheDatabase() {
+        assertThatThrownBy(() -> transferService.transferPlayer(10L, null))
+                .isInstanceOf(NullPointerException.class);
+        verifyNoInteractions(playerRepository, teamRepository, transferRepository);
+    }
+
     private static Team teamWithId(long id, String name, String city) {
-        final Team t = new Team(name, city);
-        setId(t, id);
-        return t;
+        return withId(new Team(name, city), id);
     }
 
     private static Player playerWithId(long id, Team team, String first, String last, int number, Position pos) {
-        final Player p = new Player(team, first, last, number, pos);
-        setId(p, id);
-        return p;
-    }
-
-    private static void setId(Object entity, long id) {
-        try {
-            final var field = entity.getClass().getDeclaredField("id");
-            field.setAccessible(true);
-            field.set(entity, id);
-        } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
-        }
+        return withId(new Player(team, first, last, number, pos), id);
     }
 }

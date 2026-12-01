@@ -304,6 +304,25 @@ class TieBreakerTest {
     }
 
     @Test
+    @DisplayName("İkili averaj: takım kendisiyle karşılaştırılınca eşitlik döner")
+    void headToHeadReturnsZeroForTheSameTeam() {
+        final TieBreaker breaker = new HeadToHeadTieBreaker(List.of(new MatchResult(1L, 2L, 85, 80)), pointsPolicy);
+        final TeamStanding efes = TeamStanding.of(1L, "Anadolu Efes", 1, 0, 85, 80, pointsPolicy);
+
+        assertThat(breaker.breakTie(efes, efes)).isZero();
+    }
+
+    @Test
+    @DisplayName("İkili averaj: maç listesi verilmezse maç oynanmamış gibi eşitlik döner")
+    void headToHeadTreatsMissingMatchListAsNoMatches() {
+        final TieBreaker breaker = new HeadToHeadTieBreaker(null, pointsPolicy);
+        final TeamStanding efes = TeamStanding.of(1L, "Anadolu Efes", 1, 0, 85, 80, pointsPolicy);
+        final TeamStanding real = TeamStanding.of(2L, "Real Madrid", 0, 1, 80, 85, pointsPolicy);
+
+        assertThat(breaker.breakTie(efes, real)).isZero();
+    }
+
+    @Test
     void rejectsInvalidMatchResult() {
         assertThatThrownBy(() -> new MatchResult(1L, 1L, 80, 75))
                 .isInstanceOf(IllegalArgumentException.class);

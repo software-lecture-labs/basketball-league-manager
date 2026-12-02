@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Transferler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/teams.css">
+    <link rel="stylesheet" href="css/transfers.css">
+    <script src="js/transfers.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <a class="masthead-title" href="index.html">Basketbol Ligi</a>
+    <nav aria-label="Bölümler">
+        <a href="index.html">Puan Durumu</a>
+        <a href="live.html">Canlı Skor</a>
+        <a href="teams.html">Takımlar</a>
+        <a href="fixtures.html">Fikstür</a>
+        <a href="leaders.html">Liderler</a>
+        <a href="transfers.html" aria-current="page">Transferler</a>
+        <a href="admin.html">Yönetici</a>
+    </nav>
+</header>
+
+<main class="transfers-layout">
+    <header class="transfers-heading">
+        <p class="transfers-eyebrow">KADRO HAREKETLERİ</p>
+        <h1>Transferler</h1>
+        <p>Oyuncunun takımını ve forma numarasını güncelleyin; ligdeki son transfer geçmişini izleyin.</p>
+    </header>
+
+    <p class="notice" id="teams-notice" role="status" hidden></p>
+
+    <div class="transfers-workspace">
+        <section class="transfers-card transfer-form-card" aria-labelledby="transfer-form-title">
+            <h2 id="transfer-form-title">Transfer yap</h2>
+            <p class="transfers-help">Oyuncu mevcut takımından ayrılıp yeni numaralı formasıyla seçilen takıma geçer.</p>
+
+            <form id="transfer-form" class="transfers-form">
+                <label for="from-team">Mevcut takım</label>
+                <select id="from-team" name="fromTeamId" required disabled></select>
+
+                <label for="transfer-player">Oyuncu</label>
+                <select id="transfer-player" name="playerId" required disabled></select>
+                <p class="field-hint" id="from-roster-hint" aria-live="polite" hidden></p>
+
+                <label for="to-team">Yeni takım</label>
+                <select id="to-team" name="toTeamId" required disabled></select>
+
+                <label for="new-jersey">Yeni forma numarası</label>
+                <input id="new-jersey"
+                       name="newJerseyNumber"
+                       type="number"
+                       min="0"
+                       max="99"
+                       step="1"
+                       inputmode="numeric"
+                       placeholder="0–99"
+                       required
+                       disabled>
+                <p class="field-hint" id="taken-jerseys-hint" aria-live="polite" hidden></p>
+
+                <button class="transfers-button" id="transfer-submit" type="submit" disabled>Transferi kaydet</button>
+                <p class="transfers-feedback" id="transfer-feedback" role="status" aria-live="polite" hidden></p>
+            </form>
+        </section>
+
+        <section class="transfers-card transfer-history-card" aria-labelledby="transfer-history-title">
+            <div class="history-head">
+                <div>
+                    <p class="section-eyebrow" id="history-scope-eyebrow">LİG GENELİ</p>
+                    <h2 id="transfer-history-title">Son transferler</h2>
+                </div>
+                <div class="history-controls">
+                    <label class="scope-picker">
+                        <span>Görünüm</span>
+                        <select id="history-scope" aria-label="Transfer geçmişi filtresi">
+                            <option value="all">Tüm lig</option>
+                            <option value="player" disabled>Seçili oyuncu</option>
+                        </select>
+                    </label>
+                    <p class="history-count" id="history-count" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <p class="notice" id="history-notice" role="status" hidden></p>
+            <p class="transfers-empty" id="history-empty" hidden>Henüz transfer kaydı bulunmuyor.</p>
+
+            <ol class="transfer-list" id="transfer-list" aria-label="Transfer geçmişi"></ol>
+
+            <nav class="history-pagination" id="history-pagination" aria-label="Transfer sayfalama" hidden>
+                <button type="button" class="page-button" id="history-prev">Önceki</button>
+                <span class="page-status" id="history-page-status" aria-live="polite"></span>
+                <button type="button" class="page-button" id="history-next">Sonraki</button>
+            </nav>
+        </section>
+    </div>
+</main>
+
+<footer class="footnote">
+    <p>
+        Başlangıç takım ve kadro verileri EuroLeague 2025-26 sezonundan alınmıştır.
+        Yönetici tarafından girilen veriler resmî EuroLeague sonuçları değildir.
+    </p>
+</footer>
+
+<template id="transfer-row">
+    <li class="transfer-item">
+        <div class="transfer-item-head">
+            <strong class="transfer-player"></strong>
+            <div class="transfer-meta">
+                <span class="jersey-tag"></span>
+                <time class="transfer-date"></time>
+            </div>
+        </div>
+        <div class="transfer-route">
+            <span class="transfer-team transfer-from">
+                <span class="badge badge-small" aria-hidden="true"></span>
+                <span class="transfer-team-text">
+                    <span class="transfer-team-name"></span>
+                    <span class="transfer-team-city"></span>
+                </span>
+            </span>
+            <span class="transfer-arrow" role="img" aria-label="yeni takıma">&#8594;</span>
+            <span class="transfer-team transfer-to">
+                <span class="badge badge-small" aria-hidden="true"></span>
+                <span class="transfer-team-text">
+                    <span class="transfer-team-name"></span>
+                    <span class="transfer-team-city"></span>
+                </span>
+            </span>
+        </div>
+    </li>
+</template>
+</body>
+</html>

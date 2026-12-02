@@ -39,6 +39,16 @@ class TransferResourceTest {
     }
 
     @Test
+    void getPlayerTransfersDelegatesToServiceWithThePlayerAndPage() {
+        final TransferService service = mock(TransferService.class);
+        final PlayerTransferResource resource = new PlayerTransferResource(service);
+        final PageResponse<TransferResponse> expected = new PageResponse<>(List.of(), 2, 10, 0);
+        when(service.listPlayerTransfers(10L, 2, 10)).thenReturn(expected);
+
+        assertThat(resource.listPlayerTransfers(10L, 2, 10)).isEqualTo(expected);
+    }
+
+    @Test
     void getTransfersDelegatesToService() {
         final TransferService service = mock(TransferService.class);
         final TransferResource resource = new TransferResource(service);

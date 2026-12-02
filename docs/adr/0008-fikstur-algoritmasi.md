@@ -23,8 +23,8 @@ Ayrıca fikstürün aynı girdiyle her zaman aynı sonucu vermesi (testlerin tek
 ve veritabanı ya da web katmanı olmadan test edilebilmesi gerekir.
 
 Başlangıç verisi EuroLeague takımları ve referans tarihli kadrolardır; ADR-0001'e göre fikstürü uygulama üretir,
-resmî maç takvimi veri olarak alınmaz. Sezona alınacak takım sayısı henüz seçilmediği için
-algoritmanın belirli bir takım sayısına bağlı olmaması gerekir.
+resmî maç takvimi veri olarak alınmaz. Karar anında sezona alınacak takım sayısı belli olmadığı için
+algoritmanın belirli bir takım sayısına bağlı olmaması gerekiyordu; sonradan 20 kulübün hepsi seçildi (#21).
 
 ## Karar
 
@@ -53,7 +53,8 @@ flowchart LR
     C --> D["Servis tarafından veritabanına kayıt"]
 ```
 
-Üretici yalnızca eşleşmeleri ve turları hesaplar. Veritabanına kayıt, ileride eklenecek servisin sorumluluğudur.
+Üretici yalnızca eşleşmeleri ve turları hesaplar. Veritabanına kayıt `FixtureService`'in sorumluluğudur; maçların
+kaydı ve sezonun başlatılması tek transaction'dadır (`FixtureServiceIT`).
 
 ### Dört takımlı örnek
 

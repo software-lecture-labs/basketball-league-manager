@@ -40,11 +40,11 @@ class PlayerRepositoryTest {
 
     private final Team team = new Team("Fenerbahçe Beko", "İstanbul");
 
-    private PlayerRepository repository;
+    private JpaPlayerRepository repository;
 
     @BeforeEach
     void setUp() {
-        repository = new PlayerRepository(em);
+        repository = new JpaPlayerRepository(em);
     }
 
     @Test

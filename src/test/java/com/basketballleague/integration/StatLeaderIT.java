@@ -12,10 +12,12 @@ import com.basketballleague.entity.QuarterScore;
 import com.basketballleague.entity.Season;
 import com.basketballleague.entity.Team;
 import com.basketballleague.repository.GameRepository;
-import com.basketballleague.repository.PlayerRepository;
-import com.basketballleague.repository.SeasonRepository;
+import com.basketballleague.repository.JpaGameRepository;
+import com.basketballleague.repository.JpaPlayerRepository;
+import com.basketballleague.repository.JpaSeasonRepository;
+import com.basketballleague.repository.JpaStatLeaderRepository;
+import com.basketballleague.repository.JpaTeamRepository;
 import com.basketballleague.repository.StatLeaderRepository;
-import com.basketballleague.repository.TeamRepository;
 import com.basketballleague.service.StatLeaderService;
 import jakarta.persistence.EntityManager;
 import java.lang.reflect.Proxy;
@@ -40,10 +42,10 @@ class StatLeaderIT extends PostgresIntegrationSupport {
     @Test
     void returnsTopTenScoringLeadersFromConfirmedGamesOnlyInSingleQuery() {
         final SeedScenario scenario = inTransaction(em -> {
-            final TeamRepository teams = new TeamRepository(em);
-            final PlayerRepository players = new PlayerRepository(em);
-            final SeasonRepository seasons = new SeasonRepository(em);
-            final GameRepository games = new GameRepository(em);
+            final JpaTeamRepository teams = new JpaTeamRepository(em);
+            final JpaPlayerRepository players = new JpaPlayerRepository(em);
+            final JpaSeasonRepository seasons = new JpaSeasonRepository(em);
+            final JpaGameRepository games = new JpaGameRepository(em);
 
             final List<Team> pickedTeams = teams.findPage(0, 3);
             final Team homeTeam = pickedTeams.get(0);
@@ -112,7 +114,7 @@ class StatLeaderIT extends PostgresIntegrationSupport {
         final List<StatLeaderResponse> leaders = readOnly(em -> {
             final EntityManager countedEm = countingProxy(em, counter);
             final StatLeaderService service = new StatLeaderService(
-                    new SeasonRepository(countedEm), new StatLeaderRepository(countedEm));
+                    new JpaSeasonRepository(countedEm), new JpaStatLeaderRepository(countedEm));
             return service.findScoringLeaders(scenario.seasonId(), 10);
         });
 
@@ -138,11 +140,11 @@ class StatLeaderIT extends PostgresIntegrationSupport {
     @Test
     void emptyConfirmedSeasonReturnsEmptyListAndMissingSeasonThrows() {
         final long emptySeasonId = inTransaction(em ->
-                new SeasonRepository(em).save(new Season("Boş Sezon", LocalDate.of(2026, 10, 1))).getId());
+                new JpaSeasonRepository(em).save(new Season("Boş Sezon", LocalDate.of(2026, 10, 1))).getId());
 
         readOnly(em -> {
             final StatLeaderService service = new StatLeaderService(
-                    new SeasonRepository(em), new StatLeaderRepository(em));
+                    new JpaSeasonRepository(em), new JpaStatLeaderRepository(em));
             assertThat(service.findScoringLeaders(emptySeasonId, 10)).isEmpty();
             assertThatThrownBy(() -> service.findScoringLeaders(999_999L, 10))
                     .isInstanceOf(SeasonNotFoundException.class);

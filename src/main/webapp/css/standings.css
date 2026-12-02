@@ -1,9 +1,9 @@
-/* Puan durumu ana sayfası ve maç sonucu giriş formu. */
+/* Puan durumu ve maç sonucu giriş formu. */
 
 .standings-layout {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 430px);
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.25rem, 3vw, 2.5rem);
     align-items: start;
     padding: 2rem var(--gutter) 3rem;

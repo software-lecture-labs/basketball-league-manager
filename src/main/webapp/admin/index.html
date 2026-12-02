@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../">
     <title>Yönetici Paneli</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,7 +11,9 @@
           href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/teams.css">
     <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/standings.css">
     <script src="js/admin.js" defer></script>
+    <script src="js/standings.js" defer></script>
 </head>
 <body>
 <header class="masthead">
@@ -21,7 +24,6 @@
         <a href="teams.html">Takımlar</a>
         <a href="fixtures.html">Fikstür</a>
         <a href="leaders.html">Liderler</a>
-        <a href="admin.html" aria-current="page">Yönetici</a>
     </nav>
 </header>
 
@@ -142,6 +144,88 @@
             <form id="fixture-form" class="fixture-form">
                 <button class="admin-button" id="fixture-submit" type="submit" disabled>Fikstür oluştur</button>
                 <p class="admin-feedback" id="fixture-feedback" role="status" aria-live="polite" hidden></p>
+            </form>
+        </section>
+
+        <section class="admin-card admin-card-wide match-panel" aria-labelledby="match-heading">
+            <header class="match-head">
+                <p class="admin-eyebrow">MAÇ YÖNETİMİ</p>
+                <h2 id="match-heading">Maç sonucu girişi</h2>
+                <p class="match-help" id="match-mode-help">
+                    Sezonu ve fikstürden maçı seçin, çeyrek skorlarını girin ve sonucu kaydedin.
+                </p>
+            </header>
+
+            <form id="match-entry-form" class="match-form" novalidate>
+                <div>
+                    <label class="field-label" for="match-season-select">Sezon</label>
+                    <select id="match-season-select" disabled>
+                        <option value="">Sezonlar yükleniyor...</option>
+                    </select>
+                </div>
+
+                <div id="api-game-picker">
+                    <label class="field-label" for="game-select">Maç seçimi</label>
+                    <select id="game-select" disabled>
+                        <option value="">Maçlar yükleniyor...</option>
+                    </select>
+                    <p class="game-status-meta" id="selected-game-meta" hidden></p>
+                </div>
+
+                <div class="scoreboard-preview" aria-live="polite">
+                    <div class="scoreboard-side">
+                        <span class="scoreboard-label" id="preview-home-name">Ev Sahibi</span>
+                        <strong class="scoreboard-total" id="total-home">0</strong>
+                    </div>
+                    <span class="scoreboard-sep" aria-hidden="true">–</span>
+                    <div class="scoreboard-side scoreboard-side-away">
+                        <span class="scoreboard-label" id="preview-away-name">Deplasman</span>
+                        <strong class="scoreboard-total" id="total-away">0</strong>
+                    </div>
+                </div>
+
+                <fieldset class="quarters-fieldset">
+                    <legend>Çeyrek skorları</legend>
+                    <div class="quarters-header" aria-hidden="true">
+                        <span>Periyot</span>
+                        <span>Ev</span>
+                        <span>Dep</span>
+                    </div>
+                    <div id="quarters-list" class="quarters-list"></div>
+                    <div class="overtime-actions">
+                        <button type="button" class="secondary-btn" id="btn-add-ot">
+                            + Uzatma (OT) ekle
+                        </button>
+                        <button type="button" class="secondary-btn" id="btn-remove-ot" hidden>
+                            Son uzatmayı kaldır
+                        </button>
+                    </div>
+                </fieldset>
+
+                <details class="player-stats-box" id="player-stats-box" hidden>
+                    <summary>
+                        Oyuncu sayıları <span class="stats-hint">(Maç onayı için zorunlu)</span>
+                    </summary>
+                    <div class="player-stats-toolbar">
+                        <span class="stats-sum" id="player-stats-sum">Ev: 0/0 · Dep: 0/0</span>
+                        <button type="button" class="secondary-btn" id="btn-autofill-stats">
+                            Sayıları kadroya dağıt
+                        </button>
+                    </div>
+                    <p class="notice" id="player-stats-notice" hidden></p>
+                    <div class="player-stats-columns" id="player-stats-columns"></div>
+                </details>
+
+                <p class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></p>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn" id="btn-submit-finish" disabled>
+                        Skoru Kaydet (Bitir)
+                    </button>
+                    <button type="button" class="confirm-btn" id="btn-submit-confirm" disabled>
+                        Kaydet ve Onayla
+                    </button>
+                </div>
             </form>
         </section>
     </div>

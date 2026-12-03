@@ -20,10 +20,6 @@ public final class StandingsComparator implements Comparator<TeamStanding> {
         return new StandingsComparator(TieBreaker.standardChain(confirmedMatches, pointsPolicy));
     }
 
-    public static StandingsComparator ofStandard(Collection<MatchResult> confirmedMatches) {
-        return new StandingsComparator(TieBreaker.standardChain(confirmedMatches));
-    }
-
     @Override
     public int compare(TeamStanding a, TeamStanding b) {
         Objects.requireNonNull(a, "a");

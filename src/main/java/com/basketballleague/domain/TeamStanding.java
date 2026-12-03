@@ -64,8 +64,4 @@ public record TeamStanding(
         int points = pointsPolicy.calculatePoints(won, lost);
         return new TeamStanding(teamId, teamName, played, won, lost, pointsScored, pointsConceded, diff, points);
     }
-
-    public static TeamStanding zero(Long teamId, String teamName) {
-        return new TeamStanding(teamId, teamName, 0, 0, 0, 0, 0, 0, 0);
-    }
 }

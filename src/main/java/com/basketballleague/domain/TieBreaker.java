@@ -36,8 +36,4 @@ public interface TieBreaker {
                 .then(new PointsScoredTieBreaker())
                 .then(new TeamNameTieBreaker());
     }
-
-    static TieBreaker standardChain(Collection<MatchResult> confirmedMatches) {
-        return standardChain(confirmedMatches, StandardPointsPolicy.INSTANCE);
-    }
 }

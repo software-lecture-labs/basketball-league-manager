@@ -294,7 +294,7 @@ class TieBreakerTest {
         final TeamStanding fener = TeamStanding.of(fenerId, "Fenerbahçe Beko", 6, 4, 800, 790, pointsPolicy);
 
         // Milano has 0 matches played -> #5
-        final TeamStanding milano = TeamStanding.zero(milanoId, "EA7 Olimpia Milano"); // 0 pts
+        final TeamStanding milano = TeamStanding.of(milanoId, "EA7 Olimpia Milano", 0, 0, 0, 0, pointsPolicy);
 
         final List<TeamStanding> table = new ArrayList<>(List.of(efes, milano, fener, pao, real));
         table.sort(comparator);

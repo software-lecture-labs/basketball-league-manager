@@ -38,21 +38,14 @@ public record MatchResult(
         return homeScore > awayScore ? homeTeamId : awayTeamId;
     }
 
-    public Long loserId() {
-        return homeScore > awayScore ? awayTeamId : homeTeamId;
-    }
-
     public int scoreFor(Long teamId) {
         Objects.requireNonNull(teamId, "teamId");
-        if (homeTeamId.equals(teamId)) return homeScore;
-        if (awayTeamId.equals(teamId)) return awayScore;
-        throw new IllegalArgumentException("Team " + teamId + " did not participate in match " + this);
-    }
-
-    public int scoreAgainst(Long teamId) {
-        Objects.requireNonNull(teamId, "teamId");
-        if (homeTeamId.equals(teamId)) return awayScore;
-        if (awayTeamId.equals(teamId)) return homeScore;
+        if (homeTeamId.equals(teamId)) {
+            return homeScore;
+        }
+        if (awayTeamId.equals(teamId)) {
+            return awayScore;
+        }
         throw new IllegalArgumentException("Team " + teamId + " did not participate in match " + this);
     }
 }

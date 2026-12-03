@@ -9,10 +9,10 @@ import com.basketballleague.entity.Player;
 import com.basketballleague.entity.Position;
 import com.basketballleague.entity.Season;
 import com.basketballleague.entity.Team;
-import com.basketballleague.repository.GameRepository;
-import com.basketballleague.repository.PlayerRepository;
-import com.basketballleague.repository.SeasonRepository;
-import com.basketballleague.repository.TeamRepository;
+import com.basketballleague.repository.JpaGameRepository;
+import com.basketballleague.repository.JpaPlayerRepository;
+import com.basketballleague.repository.JpaSeasonRepository;
+import com.basketballleague.repository.JpaTeamRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.RollbackException;
@@ -35,7 +35,7 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
     @Test
     void teamRepositoryExecutesQueriesOrderingAndCrudAgainstPostgres() {
         final long newTeamId = inTransaction(em -> {
-            final TeamRepository teams = new TeamRepository(em);
+            final JpaTeamRepository teams = new JpaTeamRepository(em);
             assertThat(teams.count()).isEqualTo(20L);
             assertThat(teams.findAll()).hasSize(20)
                     .extracting(Team::getName)
@@ -53,7 +53,7 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
         });
 
         inTransactionVoid(em -> {
-            final TeamRepository teams = new TeamRepository(em);
+            final JpaTeamRepository teams = new JpaTeamRepository(em);
             final Team loaded = teams.findById(newTeamId).orElseThrow();
             loaded.rename("Zirve Basket");
             teams.save(loaded);
@@ -68,7 +68,7 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
         });
 
         readOnly(em -> {
-            assertThat(new TeamRepository(em).findById(newTeamId)).isEmpty();
+            assertThat(new JpaTeamRepository(em).findById(newTeamId)).isEmpty();
             return null;
         });
     }
@@ -76,10 +76,10 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
     @Test
     void playerRepositoryExecutesRosterAndPositionQueries() {
         final long efesId = readOnly(em ->
-                new TeamRepository(em).findByName("Anadolu Efes").orElseThrow().getId());
+                new JpaTeamRepository(em).findByName("Anadolu Efes").orElseThrow().getId());
 
         readOnly(em -> {
-            final PlayerRepository players = new PlayerRepository(em);
+            final JpaPlayerRepository players = new JpaPlayerRepository(em);
             final long rosterSize = players.countByTeamId(efesId);
             assertThat(rosterSize).isGreaterThan(0L);
             assertThat(players.findByTeamId(efesId)).hasSize((int) rosterSize)
@@ -95,19 +95,19 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
         });
 
         final long createdPlayerId = inTransaction(em -> {
-            final Team efes = new TeamRepository(em).findById(efesId).orElseThrow();
+            final Team efes = new JpaTeamRepository(em).findById(efesId).orElseThrow();
             final Player rookie = new Player(efes, "Deneme", "Oyuncu", 99, Position.C);
-            return new PlayerRepository(em).save(rookie).getId();
+            return new JpaPlayerRepository(em).save(rookie).getId();
         });
 
         inTransactionVoid(em -> {
-            final PlayerRepository players = new PlayerRepository(em);
+            final JpaPlayerRepository players = new JpaPlayerRepository(em);
             assertThat(players.existsByTeamIdAndJerseyNumber(efesId, 99)).isTrue();
             players.delete(players.findById(createdPlayerId).orElseThrow());
         });
 
         readOnly(em -> {
-            assertThat(new PlayerRepository(em).findById(createdPlayerId)).isEmpty();
+            assertThat(new JpaPlayerRepository(em).findById(createdPlayerId)).isEmpty();
             return null;
         });
     }
@@ -115,10 +115,10 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
     @Test
     void seasonRepositoryQueriesPessimisticLockAndTeamIdsWorkTogether() {
         final List<Long> teamIds = readOnly(em ->
-                new TeamRepository(em).findPage(0, 3).stream().map(Team::getId).toList());
+                new JpaTeamRepository(em).findPage(0, 3).stream().map(Team::getId).toList());
 
         final long newerSeasonId = inTransaction(em -> {
-            final SeasonRepository seasons = new SeasonRepository(em);
+            final JpaSeasonRepository seasons = new JpaSeasonRepository(em);
             final Season older = seasons.save(new Season("2025-26 Arşiv", LocalDate.of(2025, 10, 1)));
             older.addTeam(teamIds.get(0));
             final Season newer = seasons.save(new Season("2026-27 Güncel", LocalDate.of(2026, 10, 1)));
@@ -128,13 +128,13 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
         });
 
         inTransactionVoid(em -> {
-            final SeasonRepository seasons = new SeasonRepository(em);
+            final JpaSeasonRepository seasons = new JpaSeasonRepository(em);
             final Season locked = seasons.findByIdForUpdate(newerSeasonId).orElseThrow();
             locked.addTeam(teamIds.get(1));
         });
 
         readOnly(em -> {
-            final SeasonRepository seasons = new SeasonRepository(em);
+            final JpaSeasonRepository seasons = new JpaSeasonRepository(em);
             assertThat(seasons.count()).isEqualTo(2L);
             assertThat(seasons.findByName("2026-27 Güncel")).isPresent();
             assertThat(seasons.findPage(0, 10)).extracting(Season::getName)
@@ -152,10 +152,10 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
     @Test
     void gameRepositoryLoadsSeasonFixtureAndOnlyConfirmedGames() {
         final List<Long> teamIds = readOnly(em ->
-                new TeamRepository(em).findPage(0, 4).stream().map(Team::getId).toList());
+                new JpaTeamRepository(em).findPage(0, 4).stream().map(Team::getId).toList());
 
         final long[] ids = inTransaction(em -> {
-            final SeasonRepository seasons = new SeasonRepository(em);
+            final JpaSeasonRepository seasons = new JpaSeasonRepository(em);
             final Season target = seasons.save(new Season("Hedef Sezon", LocalDate.of(2026, 10, 1)));
             final Season other = seasons.save(new Season("Diğer Sezon", LocalDate.of(2026, 10, 2)));
 
@@ -167,7 +167,7 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
             final Game confirmedLatest = new Game(target.getId(), 3, teamIds.get(2), teamIds.get(1));
             final Game confirmedOther = new Game(other.getId(), 1, teamIds.get(0), teamIds.get(1));
 
-            new GameRepository(em).saveAll(
+            new JpaGameRepository(em).saveAll(
                     List.of(roundTwo, scheduled, confirmedTarget, confirmedMiddle, confirmedLatest, confirmedOther));
 
             em.createNativeQuery(
@@ -188,7 +188,7 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
         });
 
         readOnly(em -> {
-            final GameRepository games = new GameRepository(em);
+            final JpaGameRepository games = new JpaGameRepository(em);
             // Ordered by round; the provider may insert same-round games in any order, so ids within
             // round 1 are not compared positionally.
             final List<Game> fixture = games.findBySeasonId(ids[0]);
@@ -213,13 +213,13 @@ class RepositoryIntegrationIT extends PostgresIntegrationSupport {
     @Test
     void concurrentGameUpdateThrowsOptimisticLockExceptionAcrossTwoEntityManagers() {
         final List<Long> teamIds = readOnly(em ->
-                new TeamRepository(em).findPage(0, 2).stream().map(Team::getId).toList());
+                new JpaTeamRepository(em).findPage(0, 2).stream().map(Team::getId).toList());
 
         final long gameId = inTransaction(em -> {
-            final Season season = new SeasonRepository(em)
+            final Season season = new JpaSeasonRepository(em)
                     .save(new Season("Çakışma Sezonu", LocalDate.of(2026, 10, 1)));
             final Game game = new Game(season.getId(), 1, teamIds.get(0), teamIds.get(1));
-            new GameRepository(em).saveAll(List.of(game));
+            new JpaGameRepository(em).saveAll(List.of(game));
             return game.getId();
         });
 

@@ -10,8 +10,9 @@ import com.basketballleague.dto.TransferResponse;
 import com.basketballleague.entity.Player;
 import com.basketballleague.entity.Team;
 import com.basketballleague.entity.Transfer;
-import com.basketballleague.repository.PlayerRepository;
-import com.basketballleague.repository.TeamRepository;
+import com.basketballleague.repository.JpaPlayerRepository;
+import com.basketballleague.repository.JpaTeamRepository;
+import com.basketballleague.repository.JpaTransferRepository;
 import com.basketballleague.repository.TransferRepository;
 import com.basketballleague.service.TransferService;
 import jakarta.persistence.EntityManager;
@@ -38,10 +39,10 @@ class TransferServiceIT extends PostgresIntegrationSupport {
     void resetDatabase() {
         resetToSeedState();
         inTransactionVoid(em -> {
-            final List<Team> teams = new TeamRepository(em).findPage(0, 2);
+            final List<Team> teams = new JpaTeamRepository(em).findPage(0, 2);
             fromTeamId = teams.get(0).getId();
             toTeamId = teams.get(1).getId();
-            final Player player = new PlayerRepository(em).findPageByTeamId(fromTeamId, 0, 1).getFirst();
+            final Player player = new JpaPlayerRepository(em).findPageByTeamId(fromTeamId, 0, 1).getFirst();
             playerId = player.getId();
             originalJersey = player.getJerseyNumber();
         });
@@ -52,7 +53,7 @@ class TransferServiceIT extends PostgresIntegrationSupport {
         final int newJersey = unusedJerseyNumber(toTeamId);
 
         final TransferResponse response = inTransaction(em ->
-                service(em, new TransferRepository(em)).transferPlayer(
+                service(em, new JpaTransferRepository(em)).transferPlayer(
                         playerId, new TransferPlayerRequest(toTeamId, newJersey)));
 
         assertThat(response.fromTeam().id()).isEqualTo(fromTeamId);
@@ -60,11 +61,11 @@ class TransferServiceIT extends PostgresIntegrationSupport {
         assertThat(response.newJerseyNumber()).isEqualTo(newJersey);
         assertThat(response.transferredAt()).isEqualTo(FIXED_NOW);
 
-        final Player stored = readOnly(em -> new PlayerRepository(em).findById(playerId).orElseThrow());
+        final Player stored = readOnly(em -> new JpaPlayerRepository(em).findById(playerId).orElseThrow());
         assertThat(stored.getTeam().getId()).isEqualTo(toTeamId);
         assertThat(stored.getJerseyNumber()).isEqualTo(newJersey);
 
-        final long transferCount = readOnly(em -> new TransferRepository(em).countByPlayerId(playerId));
+        final long transferCount = readOnly(em -> new JpaTransferRepository(em).countByPlayerId(playerId));
         assertThat(transferCount).isEqualTo(1L);
     }
 
@@ -73,7 +74,7 @@ class TransferServiceIT extends PostgresIntegrationSupport {
         final int newJersey = unusedJerseyNumber(toTeamId);
 
         assertThatThrownBy(() -> inTransaction(em -> {
-            final TransferRepository failingRepo = new TransferRepository(em) {
+            final TransferRepository failingRepo = new JpaTransferRepository(em) {
                 @Override
                 public Transfer save(Transfer transfer) {
                     throw new IllegalStateException("Simulated failure during transfer insert");
@@ -83,39 +84,39 @@ class TransferServiceIT extends PostgresIntegrationSupport {
                     playerId, new TransferPlayerRequest(toTeamId, newJersey));
         })).isInstanceOf(IllegalStateException.class);
 
-        final Player stored = readOnly(em -> new PlayerRepository(em).findById(playerId).orElseThrow());
+        final Player stored = readOnly(em -> new JpaPlayerRepository(em).findById(playerId).orElseThrow());
         assertThat(stored.getTeam().getId()).isEqualTo(fromTeamId);
         assertThat(stored.getJerseyNumber()).isEqualTo(originalJersey);
-        final long count = readOnly(em -> new TransferRepository(em).count());
+        final long count = readOnly(em -> new JpaTransferRepository(em).count());
         assertThat(count).isZero();
     }
 
     @Test
     void sameTeamAndTakenJerseyRejectWithoutModifyingDatabase() {
         assertThatThrownBy(() -> inTransaction(em ->
-                service(em, new TransferRepository(em)).transferPlayer(
+                service(em, new JpaTransferRepository(em)).transferPlayer(
                         playerId, new TransferPlayerRequest(fromTeamId, 99))))
                 .isInstanceOf(SameTeamTransferException.class);
 
         final int takenJersey = readOnly(em ->
-                new PlayerRepository(em).findPageByTeamId(toTeamId, 0, 1).getFirst().getJerseyNumber());
+                new JpaPlayerRepository(em).findPageByTeamId(toTeamId, 0, 1).getFirst().getJerseyNumber());
 
         assertThatThrownBy(() -> inTransaction(em ->
-                service(em, new TransferRepository(em)).transferPlayer(
+                service(em, new JpaTransferRepository(em)).transferPlayer(
                         playerId, new TransferPlayerRequest(toTeamId, takenJersey))))
                 .isInstanceOf(JerseyNumberTakenException.class);
 
-        final Player stored = readOnly(em -> new PlayerRepository(em).findById(playerId).orElseThrow());
+        final Player stored = readOnly(em -> new JpaPlayerRepository(em).findById(playerId).orElseThrow());
         assertThat(stored.getTeam().getId()).isEqualTo(fromTeamId);
         assertThat(stored.getJerseyNumber()).isEqualTo(originalJersey);
-        final long count = readOnly(em -> new TransferRepository(em).count());
+        final long count = readOnly(em -> new JpaTransferRepository(em).count());
         assertThat(count).isZero();
     }
 
     private TransferService service(EntityManager em, TransferRepository transferRepository) {
         return new TransferService(
-                new PlayerRepository(em),
-                new TeamRepository(em),
+                new JpaPlayerRepository(em),
+                new JpaTeamRepository(em),
                 transferRepository,
                 Clock.fixed(FIXED_NOW, ZoneOffset.UTC));
     }
@@ -123,7 +124,8 @@ class TransferServiceIT extends PostgresIntegrationSupport {
     private int unusedJerseyNumber(long teamId) {
         for (int candidate = 99; candidate >= 0; candidate--) {
             final int num = candidate;
-            final boolean taken = readOnly(em -> new PlayerRepository(em).existsByTeamIdAndJerseyNumber(teamId, num));
+            final boolean taken = readOnly(em ->
+                    new JpaPlayerRepository(em).existsByTeamIdAndJerseyNumber(teamId, num));
             if (!taken) {
                 return num;
             }

@@ -27,8 +27,9 @@ Maç onayı tutarlı doğrulama ve durum güncellemesi; transfer birden fazla ka
 Başlangıç veri kümesi için **tek bir sezon ve o sezon içindeki belirli bir referans tarihi** seçilecektir.
 Amaç, bütün maç geçmişini toplamak değil, aynı kadrolarla yeniden kurulabilen bir başlangıç sağlamaktır.
 
-- Sezon ve kesin tarih henüz seçilmemiştir. Kaynak bağlantıları, referans ve veri alma tarihleri kaydedilecektir;
-  kaynak, kadronun temsil ettiği tarihi desteklemelidir.
+- Seçilen sezon EuroLeague 2025-26, kadro referans tarihi 1 Ocak 2026'dır (#21, #46). Kaynak bağlantıları,
+  referans ve veri alma tarihleri V2/V5 migration başlarında ve README'nin "Veri kaynağı" bölümünde kayıtlıdır;
+  kaynak, kadronun temsil ettiği tarihi destekler.
 - Gerçek transferler otomatik izlenmez; başlangıç kümesinin yenilenmesi ayrı veri sürümü olarak belgelenir.
 - Fikstürü uygulama üretir; skorları ve transferleri yönetici girer. Bunlar resmî sonuç değil, demo sezonu verisidir.
 - Projenin tanımlı lig kuralları korunur; EuroLeague'in bütün kuralları ve playoff yapısı kapsama eklenmez.
@@ -72,6 +73,9 @@ Bağımsız dağıtım ve ayrı ölçekleme ihtiyacı olmadığı varsayımı, k
 Entity ve repository paketleri henüz paket açıklamalarından oluşur; `exception` paketi henüz oluşturulmamıştır.
 Maç onayı, transfer, gerçek veri erişimi, web sayfaları ve mimari testler tamamlanmış değildir.
 Aşağıdaki karar bu alanların nasıl geliştirileceğini belirler.
+
+> **Güncel durum (2 Aralık 2026):** Bu bölüm kararın alındığı andaki başlangıcı anlatır. O tarihten sonra entity,
+> repository ve `exception` paketleri dolduruldu; maç onayı, transfer, web sayfaları ve mimari testler tamamlandı.
 
 ## Karar
 
@@ -173,7 +177,8 @@ Her isteğe boş katman metotları eklenmez: mevcut ping akışının repository
 
 ### SOLID ilkelerinin bu tasarımdaki karşılığı
 
-Tablo hedef davranışları gösterir; `PointsPolicy`, `TieBreaker` ve repository arayüzleri henüz uygulanmamıştır.
+Tablodaki davranışlar uygulanmıştır: `PointsPolicy` ve `TieBreaker` (#32, #42), servislerin bağlı olduğu ve
+yalnızca kullandıkları işlemleri içeren repository arayüzleri (#82).
 
 | İlke | Tasarımdaki karşılık                                           | İncelemede aranacak kanıt                         |
 | ---- | -------------------------------------------------------------- | ------------------------------------------------- |
@@ -183,7 +188,7 @@ Tablo hedef davranışları gösterir; `PointsPolicy`, `TieBreaker` ve repositor
 | ISP  | Repository arayüzleri ihtiyaç duyulan işlemlerle sınırlanır.   | İstemcinin kullanmadığı işlemlere zorlanmaması.   |
 | DIP  | Servis veri erişimi arayüzünü kurucudan alır.                  | JPA uygulaması yerine test nesnesi verilebilmesi. |
 
-`Clock`, testte zamanı sabitlemeyi sağlar. [servis testi] mevcut örnektir; ortak CDI producer'ı henüz yoktur.
+`Clock`, testte zamanı sabitlemeyi sağlar. [servis testi] bir örnektir; ortak CDI producer'ı `ClockConfig`'tedir.
 
 ### Transaction sınırı: maç onayı örneği
 
@@ -215,9 +220,9 @@ kaydı aynı transaction'da oluşturulur; kayıt oluşturulamazsa takım değiş
 **Puan durumunu ayrı bir `standing` tablosunda saklamadan, yalnızca `CONFIRMED` maçlardan hesaplayacağız.**
 İlk uygulamada repository sorgusu sezon bazında oynanan maç, galibiyet, mağlubiyet, atılan ve yenilen sayı toplamlarını
 üretecek; puan hesabı `PointsPolicy`, sıralama ise domain'deki eşitlik bozma kurallarıyla yapılacaktır.
-İkili averaj için takımların birbirleriyle oynadığı onaylanmış maç sonuçları da toplu sorguyla alınacaktır;
+İkili averaj için takımların birbirleriyle oynadığı onaylanmış maç sonuçları da toplu sorguyla alınır;
 genel sezon toplamları bu hesabı tek başına karşılamaz.
-Henüz onaylanmış maçı olmayan sezon takımları da sıfır değerlerle listelenecektir.
+Henüz onaylanmış maçı olmayan sezon takımları da sıfır değerlerle listelenir.
 
 Ayrı tabloda toplam saklamak okumayı kolaylaştırır; ancak her onayda maçlarla uyumlu ek güncellemeler gerektirir.
 Hesaplama yaklaşımı bu eşzamanlama yükünü ve aynı takımın ortak puan kaydı üzerindeki güncelleme çakışmasını kaldırır.
@@ -304,7 +309,7 @@ Tek uygulama yaklaşımıyla bu maliyeti üstlenmeden kullanım senaryosunu tama
 
 | Risk                                        | Nasıl ele alınacak?                                                  |
 | ------------------------------------------- | -------------------------------------------------------------------- |
-| Resource'ın repository'ye doğrudan erişmesi | PR incelemesi ve planlanan ArchUnit bağımlılık kuralları.            |
+| Resource'ın repository'ye doğrudan erişmesi | PR incelemesi ve ArchUnit katman kuralı (`ArchitectureTest`).        |
 | Servislerin bütün kuralları toplaması       | Durum davranışları entity'de, saf algoritmalar domain'de tutulur.    |
 | İlgisiz kodun ortak paketlerde birikmesi    | Sorumluluğu belirli sınıflar; genel amaçlı paket adlarından kaçınma. |
 | Monolit olmanın doğru transaction sayılması | Gerçek servis çağrısında rollback ve kalıcılık kanıtı.               |
@@ -327,12 +332,13 @@ yeni ihtiyaç ve geçiş maliyeti ayrı bir ADR ile karşılaştırılır.
 | Tek Maven modülü ve WAR     | [Maven yapılandırması]                           | Payara dağıtımının çalıştığını tek başına kanıtlamaz. |
 | Resource → service → DTO    | [PingResource], [HealthService], [PingResponse]  | Genel mimari denetim değildir.                        |
 | Saf Java iş kuralı          | [FixtureGenerator] ve [fikstür testleri]         | Tüm domain için mimari bağımlılık testi değildir.     |
-| Testte denetlenebilir zaman | [HealthService] ve [servis testi]                | Ortak CDI `Clock` producer'ı henüz yoktur.            |
+| Testte denetlenebilir zaman | [HealthService] ve [servis testi]                | Producer `ClockConfig`'te; gizli saati ArchUnit engeller. |
 | JTA veri kaynağı            | [Persistence yapılandırması], [DataSourceConfig] | İş transaction'ı kanıtı değildir.                     |
 
-Katman bağımlılıkları ArchUnit ile, transaction davranışı entegrasyon testleriyle doğrulanacaktır.
-Planlanan kurallar, doğrulama yöntemleri ve test altyapısının mevcut durumu
-[Mimari test planında](../testing/mimari-test-plani.md) açıklanmıştır. Bu kontroller henüz uygulanmamıştır.
+Katman bağımlılıkları ArchUnit ile
+([ArchitectureTest](../../src/test/java/com/basketballleague/architecture/ArchitectureTest.java), 11 kural),
+transaction davranışı Testcontainers entegrasyon testleriyle (maç onayı, transfer ve fikstür üretiminde rollback)
+doğrulanır. Kurallar ve onları koruyan testler [mimari test planındadır](../testing/mimari-test-plani.md).
 
 ## Kaynaklar
 

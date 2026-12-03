@@ -31,7 +31,7 @@ class StatLeaderRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        repository = new StatLeaderRepository(em);
+        repository = new JpaStatLeaderRepository(em);
     }
 
     @Test

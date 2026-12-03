@@ -64,6 +64,7 @@ Sayfalar aynı WAR içinde statik HTML/CSS/JS'tir ve REST API'yi çağırır; ad
 | Takımlar        | `teams.html`    | Takım listesi, kadro, takımın sezon özeti ve son beş maçı.                               |
 | Fikstür         | `fixtures.html` | Haftalara göre maçlar, durum filtresi, çeyrek ve oyuncu sayılarını gösteren maç detayı.  |
 | Liderler        | `leaders.html`  | Sezon seçicili ve onaylı maçlara göre maç başı sayı ortalamasında ilk 10 oyuncu.         |
+| Transferler     | `transfers.html` | Oyuncu transfer formu (takım ve forma numarası seçimi) ile lig ve oyuncu transfer geçmişi. |
 | Yönetici paneli | `admin/`        | Takım ve oyuncu ekleme, sezon ve fikstür oluşturma, maç sonucu girme ve onaylama.        |
 
 > [!WARNING]
@@ -233,11 +234,12 @@ içinde kaydeder. Hata durumunda iki değişiklik birlikte geri alınır.
 - **Liskov Substitution:** dört `TieBreaker` (ikili averaj, genel averaj, atılan sayı, takım adı) aynı
   karşılaştırma sözleşmesine uyar; `StandingsComparator` hangisi olduğunu bilmeden kullanır. Her biri
   [TieBreakerTest](src/test/java/com/basketballleague/domain/TieBreakerTest.java)'te sınanır.
-- **Interface Segregation:** `PointsPolicy` ve `TieBreaker` tek metotlu arayüzlerdir; her repository yalnızca
-  kendi aggregate'inin sorgularını içerir.
+- **Interface Segregation:** `PointsPolicy` ve `TieBreaker` tek metotlu arayüzlerdir. Repository arayüzleri
+  yalnızca servislerin kullandığı işlemleri içerir; yalnızca testlerin kullandığı sorgular JPA sınıfında kalır.
 - **Dependency Inversion:** sıralama somut kurallara değil `TieBreaker` ve `PointsPolicy` soyutlamalarına bağlıdır.
-  Bağımlılıklar CDI ile kurucudan enjekte edilir, zaman `Clock` üzerinden okunur (ikisini de ArchUnit korur).
-  Repository'ler için ayrı arayüz yazılmadı: tek uygulama (JPA) var; bu bilinçli bir sadeleştirmedir.
+  Servisler [`GameRepository`](src/main/java/com/basketballleague/repository/GameRepository.java) gibi repository
+  arayüzlerine bağlıdır; JPA implementasyonlarını (`JpaGameRepository` …) CDI bağlar, servis kodu JPA'yı tanımaz.
+  Bağımlılıklar kurucudan enjekte edilir, zaman `Clock` üzerinden okunur (ikisini de ArchUnit korur).
 
 ### Proje yapısı
 

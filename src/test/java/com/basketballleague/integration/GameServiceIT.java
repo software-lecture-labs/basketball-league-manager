@@ -16,10 +16,10 @@ import com.basketballleague.entity.PlayerPoints;
 import com.basketballleague.entity.QuarterScore;
 import com.basketballleague.entity.Season;
 import com.basketballleague.entity.Team;
-import com.basketballleague.repository.GameRepository;
-import com.basketballleague.repository.PlayerRepository;
-import com.basketballleague.repository.SeasonRepository;
-import com.basketballleague.repository.TeamRepository;
+import com.basketballleague.repository.JpaGameRepository;
+import com.basketballleague.repository.JpaPlayerRepository;
+import com.basketballleague.repository.JpaSeasonRepository;
+import com.basketballleague.repository.JpaTeamRepository;
 import com.basketballleague.service.GameService;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
@@ -138,7 +138,7 @@ class GameServiceIT extends PostgresIntegrationSupport {
     }
 
     private static GameService service(EntityManager em) {
-        return new GameService(new GameRepository(em), new PlayerRepository(em), new TeamRepository(em));
+        return new GameService(new JpaGameRepository(em), new JpaPlayerRepository(em), new JpaTeamRepository(em));
     }
 
     private static Game storedGame(long gameId) {
@@ -151,22 +151,22 @@ class GameServiceIT extends PostgresIntegrationSupport {
     }
 
     private List<Long> confirmedGameIds() {
-        return readOnly(em -> new GameRepository(em).findConfirmedBySeasonId(seasonId).stream()
+        return readOnly(em -> new JpaGameRepository(em).findConfirmedBySeasonId(seasonId).stream()
                 .map(Game::getId).toList());
     }
 
     /** A new season with one game between two seeded teams; also picks one seeded player of each team. */
     private long scheduledGame() {
         return inTransaction(em -> {
-            final List<Team> teams = new TeamRepository(em).findPage(0, 2);
-            final PlayerRepository players = new PlayerRepository(em);
+            final List<Team> teams = new JpaTeamRepository(em).findPage(0, 2);
+            final JpaPlayerRepository players = new JpaPlayerRepository(em);
             homePlayerId = players.findByTeamId(teams.get(0).getId()).getFirst().getId();
             awayPlayerId = players.findByTeamId(teams.get(1).getId()).getFirst().getId();
             final Season season =
-                    new SeasonRepository(em).save(new Season("Onay Sezonu", LocalDate.of(2026, 10, 1)));
+                    new JpaSeasonRepository(em).save(new Season("Onay Sezonu", LocalDate.of(2026, 10, 1)));
             seasonId = season.getId();
             final Game game = new Game(seasonId, 1, teams.get(0).getId(), teams.get(1).getId());
-            new GameRepository(em).saveAll(List.of(game));
+            new JpaGameRepository(em).saveAll(List.of(game));
             return game.getId();
         });
     }

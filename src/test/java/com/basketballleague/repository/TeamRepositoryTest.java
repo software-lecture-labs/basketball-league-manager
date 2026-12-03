@@ -35,11 +35,11 @@ class TeamRepositoryTest {
     @Mock
     private TypedQuery<Long> countQuery;
 
-    private TeamRepository repository;
+    private JpaTeamRepository repository;
 
     @BeforeEach
     void setUp() {
-        repository = new TeamRepository(em);
+        repository = new JpaTeamRepository(em);
     }
 
     @Test

@@ -1,92 +1,24 @@
 package com.basketballleague.repository;
 
 import com.basketballleague.entity.Transfer;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
- * Database access for {@link Transfer} entities via JPA.
+ * Persistence contract for {@link Transfer} records, limited to what the services use. Services depend on this
+ * interface, not on the JPA implementation ({@link JpaTransferRepository}).
  */
-@ApplicationScoped
-public class TransferRepository {
+public interface TransferRepository {
 
-    private final EntityManager em;
+    /** Stores a new transfer; its id is available on return and constraint violations surface at once. */
+    Transfer save(Transfer transfer);
 
-    /** Required by CDI to create the proxy; never used to serve calls. */
-    protected TransferRepository() {
-        this.em = null;
-    }
+    /** One page of the league's transfers, newest first. */
+    List<Transfer> findPage(int firstResult, int maxResults);
 
-    @Inject
-    public TransferRepository(EntityManager em) {
-        this.em = Objects.requireNonNull(em, "EntityManager must not be null");
-    }
+    long count();
 
-    /**
-     * Persists a new transfer and flushes immediately so its generated id is available and any database
-     * constraint violations surface inside the active transaction.
-     */
-    public Transfer save(Transfer transfer) {
-        Objects.requireNonNull(transfer, "Transfer must not be null");
-        em.persist(transfer);
-        em.flush();
-        return transfer;
-    }
+    /** One page of the player's transfers, newest first. */
+    List<Transfer> findPageByPlayerId(long playerId, int firstResult, int maxResults);
 
-    public Optional<Transfer> findById(Long id) {
-        Objects.requireNonNull(id, "Transfer id must not be null");
-        List<Transfer> results = em.createQuery(
-                        "SELECT t FROM Transfer t"
-                                + " JOIN FETCH t.player"
-                                + " JOIN FETCH t.fromTeam"
-                                + " JOIN FETCH t.toTeam"
-                                + " WHERE t.id = :id",
-                        Transfer.class)
-                .setParameter("id", id)
-                .getResultList();
-        return results.isEmpty() ? Optional.empty() : Optional.of(results.getFirst());
-    }
-
-    public List<Transfer> findPage(int firstResult, int maxResults) {
-        return em.createQuery(
-                        "SELECT t FROM Transfer t"
-                                + " JOIN FETCH t.player"
-                                + " JOIN FETCH t.fromTeam"
-                                + " JOIN FETCH t.toTeam"
-                                + " ORDER BY t.transferredAt DESC, t.id DESC",
-                        Transfer.class)
-                .setFirstResult(firstResult)
-                .setMaxResults(maxResults)
-                .getResultList();
-    }
-
-    public long count() {
-        return em.createQuery("SELECT COUNT(t) FROM Transfer t", Long.class)
-                .getSingleResult();
-    }
-
-    public List<Transfer> findPageByPlayerId(long playerId, int firstResult, int maxResults) {
-        return em.createQuery(
-                        "SELECT t FROM Transfer t"
-                                + " JOIN FETCH t.player"
-                                + " JOIN FETCH t.fromTeam"
-                                + " JOIN FETCH t.toTeam"
-                                + " WHERE t.player.id = :playerId"
-                                + " ORDER BY t.transferredAt DESC, t.id DESC",
-                        Transfer.class)
-                .setParameter("playerId", playerId)
-                .setFirstResult(firstResult)
-                .setMaxResults(maxResults)
-                .getResultList();
-    }
-
-    public long countByPlayerId(long playerId) {
-        return em.createQuery("SELECT COUNT(t) FROM Transfer t WHERE t.player.id = :playerId", Long.class)
-                .setParameter("playerId", playerId)
-                .getSingleResult();
-    }
+    long countByPlayerId(long playerId);
 }

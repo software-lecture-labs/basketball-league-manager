@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Çalışan uygulamaya demo sezonu ekler: sezon, takımlar, fikstür, oynanıp onaylanan ilk turlar ve canlı maçlar.
 

@@ -33,7 +33,7 @@ class GameRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        repository = new GameRepository(em);
+        repository = new JpaGameRepository(em);
     }
 
     @Test

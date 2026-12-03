@@ -294,13 +294,32 @@ class TieBreakerTest {
         final TeamStanding fener = TeamStanding.of(fenerId, "Fenerbahçe Beko", 6, 4, 800, 790, pointsPolicy);
 
         // Milano has 0 matches played -> #5
-        final TeamStanding milano = TeamStanding.zero(milanoId, "EA7 Olimpia Milano"); // 0 pts
+        final TeamStanding milano = TeamStanding.of(milanoId, "EA7 Olimpia Milano", 0, 0, 0, 0, pointsPolicy);
 
         final List<TeamStanding> table = new ArrayList<>(List.of(efes, milano, fener, pao, real));
         table.sort(comparator);
 
         assertThat(table).extracting(TeamStanding::teamId)
                 .containsExactly(realId, efesId, paoId, fenerId, milanoId);
+    }
+
+    @Test
+    @DisplayName("İkili averaj: takım kendisiyle karşılaştırılınca eşitlik döner")
+    void headToHeadReturnsZeroForTheSameTeam() {
+        final TieBreaker breaker = new HeadToHeadTieBreaker(List.of(new MatchResult(1L, 2L, 85, 80)), pointsPolicy);
+        final TeamStanding efes = TeamStanding.of(1L, "Anadolu Efes", 1, 0, 85, 80, pointsPolicy);
+
+        assertThat(breaker.breakTie(efes, efes)).isZero();
+    }
+
+    @Test
+    @DisplayName("İkili averaj: maç listesi verilmezse maç oynanmamış gibi eşitlik döner")
+    void headToHeadTreatsMissingMatchListAsNoMatches() {
+        final TieBreaker breaker = new HeadToHeadTieBreaker(null, pointsPolicy);
+        final TeamStanding efes = TeamStanding.of(1L, "Anadolu Efes", 1, 0, 85, 80, pointsPolicy);
+        final TeamStanding real = TeamStanding.of(2L, "Real Madrid", 0, 1, 80, 85, pointsPolicy);
+
+        assertThat(breaker.breakTie(efes, real)).isZero();
     }
 
     @Test

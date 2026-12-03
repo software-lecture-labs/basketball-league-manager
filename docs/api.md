@@ -171,6 +171,43 @@ Oyuncunun kendi adresi (`/players/{id}`) henüz olmadığı için `Location` ba�
 | 404 | `TEAM_NOT_FOUND` | takım yok |
 | 409 | `JERSEY_NUMBER_TAKEN` | forma numarası bu takımda kullanılıyor |
 
+## Transferler
+
+Oyuncu transferi tek bir veritabanı işleminde (`@Transactional`) gerçekleştirilir: oyuncunun takımı ve forma
+numarası güncellenir, aynı işlemde `transfers` tablosuna değiştirilemez bir geçmiş kaydı yazılır. Hata durumunda
+iki değişiklik birlikte geri alınır (rollback).
+
+### `POST /players/{id}/transfers`
+
+```json
+{ "toTeamId": 2, "newJerseyNumber": 23 }
+```
+
+```json
+201 Created
+{
+  "id": 7,
+  "playerId": 10,
+  "playerName": "Shane Larkin",
+  "fromTeam": { "id": 1, "name": "Anadolu Efes", "city": "İstanbul" },
+  "toTeam": { "id": 2, "name": "Fenerbahçe", "city": "İstanbul" },
+  "newJerseyNumber": 23,
+  "transferredAt": "2026-11-29T12:00:00Z"
+}
+```
+
+| Durum | `code` | Ne zaman |
+| --- | --- | --- |
+| 400 | `VALIDATION_FAILED` | alan kuralı ihlali |
+| 404 | `PLAYER_NOT_FOUND` | oyuncu yok |
+| 404 | `TEAM_NOT_FOUND` | hedef takım yok |
+| 409 | `SAME_TEAM_TRANSFER` | oyuncu zaten hedef takımda |
+| 409 | `JERSEY_NUMBER_TAKEN` | yeni forma numarası hedef takımda kullanılıyor |
+
+### `GET /players/{id}/transfers` ve `GET /transfers`
+
+Sayfalı transfer geçmişi döner (`?page=0&size=20`); en yeni transfer en üsttedir.
+
 ## Sezonlar
 
 Sezon `DRAFT` durumunda oluşturulur ve takımlar yalnızca bu durumda eklenir. Fikstür üretilince sezon `ACTIVE`
@@ -488,6 +525,45 @@ Sıralama: lig puanı → ikili averaj (aralarındaki maçlar) → genel averaj 
 
 Maç sonucu girişi ve onay ([ADR-0004](adr/0004-mac-onayi-transaction.md)) gelene kadar onaylı maç olmadığı için
 bütün satırlar sıfırdır.
+
+## İstatistik liderleri
+
+Maç başı sayı ortalaması (`ppg = totalPoints / gamesPlayed`, yarım yukarı 1 ondalık basamağa yuvarlanır) yalnızca
+sezonun `CONFIRMED` maçlarından tek toplulaştırma sorgusu ile hesaplanır; tembel yükleme (N+1) yapılmaz.
+
+### `GET /seasons/{id}/leaders`
+
+Sezonun en skorer oyuncularını maç başı sayı ortalamasına göre büyükten küçüğe listeler (`?limit=10`; `limit` 1–100
+arasıdır, varsayılan 10). Onaylı maç istatistiği yoksa boş dizi (`[]`) döner.
+
+Sıralama: `ppg` (yuvarlanmamış oran) → `totalPoints` (büyükten küçüğe) → `lastName` → `firstName` → `playerId`.
+
+Sezon içinde transfer edilen oyuncunun bütün onaylı maçları tek satırda toplanır ve `team` oyuncunun şu anki
+takımını gösterir. Maç günündeki takım `player_game_stats.team_id` içinde saklı kalır; geçmiş maç ayrıntıları
+değişmez.
+
+```json
+200 OK
+[
+  {
+    "rank": 1,
+    "playerId": 7,
+    "firstName": "Shane",
+    "lastName": "Larkin",
+    "jerseyNumber": 3,
+    "position": "PG",
+    "team": { "id": 1, "name": "Anadolu Efes", "city": "İstanbul" },
+    "gamesPlayed": 5,
+    "totalPoints": 112,
+    "ppg": 22.4
+  }
+]
+```
+
+| Durum | `code` |
+| --- | --- |
+| 400 | `VALIDATION_FAILED` |
+| 404 | `SEASON_NOT_FOUND` |
 
 ## Bilinen sınırlar
 

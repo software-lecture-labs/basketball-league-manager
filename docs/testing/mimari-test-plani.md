@@ -1,34 +1,33 @@
 # Mimari test planı
 
-Bu plan, [ADR-0001: Katmanlı Monolit Mimari](../adr/0001-katmanli-mimari.md) kararının nasıl doğrulanacağını açıklar.
-Kontroller ilgili özellik çalışmalarında uygulanacaktır; burada listelenmeleri tamamlandıkları anlamına gelmez.
+Bu plan, [ADR-0001: Katmanlı Monolit Mimari](../adr/0001-katmanli-mimari.md) kararının nasıl doğrulandığını açıklar.
+Aşağıdaki kontrollerin hepsi uygulanmıştır ve her derlemede CI'da çalışır (2 Aralık 2026).
 
-## Planlanan kontroller
+## Kontroller
 
-Aşağıdaki kontroller planlanmıştır; bu belge test veya üretim kodu eklemez.
 Paket adı, public sınıflara erişimi engellemez. ArchUnit, bytecode üzerinden bağımlılıkları denetler;
-yalnızca derlemenin geçmesi mimari uyum kanıtı değildir. [ders notu]
+yalnızca derlemenin geçmesi mimari uyum kanıtı değildir. [ders notu] ArchUnit kuralları
+[ArchitectureTest](../../src/test/java/com/basketballleague/architecture/ArchitectureTest.java)'tedir.
 
-| Kural | Kim korur? | Planlanan kural / kanıt |
+| Kural | Kim korur? | Test |
 | --- | --- | --- |
-| Resource repository veya entity'ye erişmez | ArchUnit | `resource_does_not_touch_repository_or_entity` |
-| Repository yalnızca entity paketine bağımlıdır | ArchUnit | `repository_only_sees_entity` |
-| Entity üst katmanlara bağımlı değildir | ArchUnit | `entity_does_not_see_upper_layers` |
-| DTO üst katmanlara ve entity'ye bağımlı değildir | ArchUnit | `dto_is_a_pure_contract` |
-| Domain yalnızca JDK kullanır | ArchUnit | `domain_is_framework_free` |
-| `@Transactional` yalnızca service içindedir | ArchUnit | `transactional_only_in_service` |
-| Field injection yasaktır | ArchUnit | `no_field_injection` |
-| Entity'de public setter yasaktır | ArchUnit | `entities_have_no_public_setters` |
-| REST entity döndürmez veya kabul etmez | İmza incelemesi ve resource testleri | DTO istek/yanıt sözleşmeleri |
-| Maç onayı kısmen kalıcı olamaz | Transaction entegrasyon testi | Hata sonrası onay işlemindeki kayıtlar değişmemeli |
-| Puan durumu yalnızca onaylı maçlardan hesaplanır | Birim ve entegrasyon testleri | Sezon, durum ve toplam doğrulamaları |
-| Transfer bir bütün olarak tamamlanır | Transaction entegrasyon testi | Kayıt hatasında oyuncunun takımı değişmemeli |
+| Resource repository veya entity'ye erişmez; repository yalnızca entity'yi görür; entity ve DTO üst katmanlara bağımlı değildir | ArchUnit | `LAYER_DEPENDENCIES_FOLLOW_ADR_0001` |
+| Her sınıf belgelenmiş bir pakettedir | ArchUnit | `EVERY_CLASS_BELONGS_TO_A_DOCUMENTED_PACKAGE` |
+| Domain yalnızca JDK kullanır | ArchUnit | `DOMAIN_IS_FRAMEWORK_FREE` |
+| `@Transactional` yalnızca service içindedir | ArchUnit | `TRANSACTIONAL_ONLY_IN_SERVICE` |
+| Field injection yasaktır | ArchUnit | `NO_FIELD_INJECTION` |
+| Entity'de public setter yasaktır | ArchUnit | `ENTITIES_HAVE_NO_PUBLIC_SETTERS` |
+| REST entity döndürmez veya kabul etmez | ArchUnit ve resource testleri | Katman kuralı; DTO istek/yanıt sözleşmeleri |
+| Maç onayı kısmen kalıcı olamaz; bayat sürümle değişiklik reddedilir | Transaction entegrasyon testi | `GameServiceIT`, `RepositoryIntegrationIT` |
+| Puan durumu yalnızca onaylı maçlardan hesaplanır | Birim ve entegrasyon testleri | `StandingsTableTest`, `RepositoryIntegrationIT` |
+| Transfer bir bütün olarak tamamlanır | Transaction entegrasyon testi | `TransferServiceIT` |
+| Fikstür üretimi bir bütün olarak tamamlanır | Transaction entegrasyon testi | `FixtureServiceIT` |
 
 ## Kuralların doğrulanması
 
 ArchUnit kuralı, geçici bir yasak bağımlılıkla başarısız olmalı; ihlal kaldırıldığında yeniden geçmelidir. [ders notu]
-Boş sınıf kümesini denetleyen kurallar varsayılan olarak başarısız olur. Henüz oluşmamış paketler için genel bir
-sessiz geçiş ayarı açılmaz; kuralların devreye alınma zamanı belirlenir.
+Boş sınıf kümesini denetleyen kurallar varsayılan olarak başarısız olur; genel bir sessiz geçiş ayarı açılmamıştır.
+Kuralların kırmızı yandığı, ilk ArchUnit PR'ında (#8) kural geçici olarak bozularak gösterildi.
 
 ## Transaction doğrulaması
 
@@ -62,7 +61,9 @@ Birim testleri iş davranışını, repository entegrasyon testleri migration ve
 Mockito gerçek JPA/CDI davranışını, ArchUnit hesapların doğruluğunu kanıtlamaz.
 Payara üzerinden HTTP kontrolü dağıtımı doğrular; sınır değer testlerinin yerini almaz.
 
-Mevcut [CI iş akışı] `verify` çalıştırır, birim/ArchUnit testleri ile Testcontainers (`*IT`) entegrasyon testlerini koşar ve JaCoCo raporunu saklar. Maç onayı rollback testleri (#28) onay servisi ile birlikte eklenecektir.
+[CI iş akışı] `verify` çalıştırır, birim/ArchUnit testleri ile Testcontainers (`*IT`) entegrasyon testlerini koşar
+ve JaCoCo raporunu saklar. Maç onayı (`GameServiceIT`), transfer (`TransferServiceIT`) ve fikstür üretimi
+(`FixtureServiceIT`, #28) rollback testleri bu iş akışında çalışır; CI'da atlanmazlar.
 
 [CI iş akışı]: ../../.github/workflows/build.yml
 [ders notu]:

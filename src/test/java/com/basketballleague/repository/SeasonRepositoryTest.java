@@ -39,7 +39,7 @@ class SeasonRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        repository = new SeasonRepository(em);
+        repository = new JpaSeasonRepository(em);
     }
 
     private static Season season() {

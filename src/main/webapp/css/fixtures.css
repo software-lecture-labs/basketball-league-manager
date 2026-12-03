@@ -335,6 +335,23 @@
     border-color: var(--line-strong);
 }
 
+.live-watch-link {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #d9381e;
+    border-radius: var(--radius-control);
+    background: #fff8f5;
+    color: #b82913;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.live-watch-link:hover {
+    background: #fae4df;
+}
+
 .game-detail-dialog {
     width: min(900px, calc(100vw - 2rem));
     max-height: min(90vh, 900px);

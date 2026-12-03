@@ -1,0 +1,229 @@
+/* İstatistik liderleri sayfası: maç başı sayı ortalamasına göre ilk 10 oyuncu tablosu. */
+
+.leaders-layout {
+    flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 2rem var(--gutter) 3rem;
+}
+
+.leaders-panel {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    min-height: auto;
+}
+
+.leaders-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--line-strong);
+}
+
+.leaders-head h1 {
+    margin: 0;
+    font: 800 clamp(2rem, 4vw, 2.9rem)/1 var(--display);
+    letter-spacing: 0.01em;
+}
+
+.leaders-subtitle {
+    margin: 0.35rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+}
+
+.leaders-empty {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.15rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-control);
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-top: 0.9rem;
+}
+
+.leaders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.leaders-table th {
+    padding: 0.6rem 0.55rem;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: right;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+}
+
+.leaders-table th.col-rank {
+    width: 3rem;
+    text-align: center;
+}
+
+.leaders-table th.col-player,
+.leaders-table th.col-team {
+    text-align: left;
+}
+
+.leaders-table th.col-pos {
+    text-align: center;
+    width: 4.5rem;
+}
+
+.leaders-table td {
+    padding: 0.68rem 0.55rem;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    vertical-align: middle;
+}
+
+.leaders-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.leaders-table tbody tr:hover {
+    background: var(--paper);
+}
+
+.leaders-table tbody tr.is-leader td.col-rank {
+    color: var(--ink);
+}
+
+.leaders-table tbody tr.is-leader .rank-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.35rem;
+    background: var(--clock);
+    border-radius: var(--radius-control);
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.leaders-table td.col-rank {
+    text-align: center;
+    font-weight: 700;
+    color: var(--ink-soft);
+}
+
+.leaders-table td.col-player,
+.leaders-table td.col-team {
+    text-align: left;
+}
+
+.leaders-table td.col-pos {
+    text-align: center;
+}
+
+.leader-player {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.leader-player-name {
+    font-weight: 700;
+}
+
+.leader-jersey {
+    color: var(--ink-soft);
+    font: 700 0.9rem/1 var(--display);
+    letter-spacing: 0.02em;
+}
+
+.leader-pos-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.45rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.leaders-team-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.leaders-team-link:hover .leaders-team-name {
+    text-decoration: underline;
+}
+
+.leaders-team-link .badge {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.leaders-table td.col-ppg {
+    font: 800 1.25rem/1 var(--display);
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.leaders-legend {
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+    .leaders-head {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .season-picker {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 540px) {
+    .leaders-table th.col-pos,
+    .leaders-table td.col-pos {
+        display: none;
+    }
+
+    .leaders-table th,
+    .leaders-table td {
+        padding: 0.5rem 0.4rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .leaders-layout {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .leaders-table tbody tr {
+        transition: background-color 120ms ease-out;
+    }
+}

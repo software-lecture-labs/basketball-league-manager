@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Canlı Maçlar - Basketbol Ligi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/teams.css">
+    <link rel="stylesheet" href="css/live.css">
+    <script src="js/live.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <a class="masthead-title" href="index.html">Basketbol Ligi</a>
+    <nav aria-label="Bölümler">
+        <a href="index.html">Puan Durumu</a>
+        <a href="live.html" aria-current="page">Canlı Skor</a>
+        <a href="teams.html">Takımlar</a>
+        <a href="fixtures.html">Fikstür</a>
+        <a href="leaders.html">Liderler</a>
+        <a href="transfers.html">Transferler</a>
+    </nav>
+</header>
+
+<main class="live-layout">
+    <header class="live-head">
+        <div>
+            <p class="section-eyebrow">CANLI TAKİP</p>
+            <h1>Canlı Maç Merkezi</h1>
+            <p class="live-subtitle" id="live-subtitle">Sezon yükleniyor...</p>
+        </div>
+
+        <div class="live-controls">
+            <label class="season-picker" for="live-season-select">
+                Sezon
+                <select id="live-season-select" disabled>
+                    <option value="">Sezonlar yükleniyor...</option>
+                </select>
+            </label>
+
+            <div class="poll-toolbar">
+                <p class="poll-status" id="poll-status" role="status" aria-live="off">
+                    <span class="poll-dot" aria-hidden="true"></span>
+                    <span id="poll-status-text">Otomatik yenileme bekleniyor...</span>
+                </p>
+                <div class="poll-buttons">
+                    <button type="button" class="live-control-btn" id="btn-toggle-poll" aria-pressed="false">
+                        Duraklat
+                    </button>
+                    <button type="button" class="live-control-btn live-control-btn-primary" id="btn-refresh-now">
+                        Şimdi Yenile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <p class="notice" id="live-notice" role="status" aria-live="polite" hidden></p>
+
+    <div class="live-grid">
+        <section class="sheet live-list-panel" aria-labelledby="live-list-heading">
+            <header class="live-panel-head">
+                <h2 id="live-list-heading">Canlı Maçlar <span class="live-count" id="live-count">(0)</span></h2>
+            </header>
+
+            <p class="live-empty" id="live-empty" hidden>
+                Şu anda canlı oynanan maç bulunmuyor. Sayfa 5 saniyede bir otomatik yenilenir; bir maç
+                başladığında burada görünecektir.
+            </p>
+
+            <ul class="live-games-list" id="live-games-list" aria-live="polite"></ul>
+
+            <div class="watch-picker">
+                <label class="watch-label" for="watch-game-select">Fikstürden Maç İzle</label>
+                <select id="watch-game-select" disabled>
+                    <option value="">Maçlar yükleniyor...</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="sheet live-detail-panel" aria-labelledby="detail-heading" aria-live="polite">
+            <div class="sheet-empty" id="detail-empty">
+                <p>Detayını ve çeyrek skorlarını canlı izlemek için soldan bir maç seçin.</p>
+            </div>
+
+            <article id="detail-content" hidden>
+                <header class="detail-top">
+                    <p class="detail-meta" id="detail-meta">Hafta</p>
+                    <p class="live-period-pill" id="detail-status-pill">CANLI</p>
+                </header>
+
+                <h2 id="detail-heading" class="visually-hidden">Seçili maç canlı skoru</h2>
+
+                <div class="live-scoreboard">
+                    <div class="live-team home">
+                        <div class="live-team-text">
+                            <span class="live-team-name" id="detail-home-name">Ev Sahibi</span>
+                            <span class="live-team-city" id="detail-home-city"></span>
+                        </div>
+                        <span class="badge badge-large" id="detail-home-badge" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="live-score-box">
+                        <div class="live-score-numbers">
+                            <span id="detail-home-score">–</span>
+                            <span class="live-score-sep" aria-hidden="true">–</span>
+                            <span id="detail-away-score">–</span>
+                        </div>
+                        <p class="live-quarter-note" id="detail-quarter-note"></p>
+                    </div>
+
+                    <div class="live-team away">
+                        <span class="badge badge-large" id="detail-away-badge" aria-hidden="true"></span>
+                        <div class="live-team-text">
+                            <span class="live-team-name" id="detail-away-name">Deplasman</span>
+                            <span class="live-team-city" id="detail-away-city"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="detail-section" aria-labelledby="quarters-heading">
+                    <h3 id="quarters-heading">Çeyrek Skorları</h3>
+                    <div class="table-scroll" id="detail-quarters-wrap"></div>
+                </section>
+
+                <section class="detail-section" aria-labelledby="players-heading">
+                    <h3 id="players-heading">Oyuncu İstatistikleri</h3>
+                    <div class="live-players-grid" id="detail-players-wrap"></div>
+                </section>
+            </article>
+        </section>
+    </div>
+</main>
+
+<footer class="footnote">
+    <p>
+        Canlı maç sayfası birkaç saniyede bir REST API üzerinden güncellenir (WebSocket kullanılmaz).
+        Skorlar yalnızca örnek demo verileridir; resmî EuroLeague sonuçları değildir.
+    </p>
+</footer>
+</body>
+</html>

@@ -59,16 +59,16 @@ Sayfalar aynı WAR içinde statik HTML/CSS/JS'tir ve REST API'yi çağırır; ad
 
 | Sayfa           | Adres           | İçerik                                                                                   |
 | --------------- | --------------- | ---------------------------------------------------------------------------------------- |
-| Puan durumu     | `index.html`    | Sezon seçici, puan tablosu ve maç sonucu giriş formu (çeyrekler, oyuncu sayıları, onay). |
+| Puan durumu     | `index.html`    | Sezon seçici ve puan tablosu.                                                          |
 | Canlı skor      | `live.html`     | Canlı maçlar, `"CANLI – X. çeyrek"` göstergesi, çeyrek dökümü ve 5 sn otomatik yenileme. |
 | Takımlar        | `teams.html`    | Takım listesi, kadro, takımın sezon özeti ve son beş maçı.                               |
 | Fikstür         | `fixtures.html` | Haftalara göre maçlar, durum filtresi, çeyrek ve oyuncu sayılarını gösteren maç detayı.  |
 | Liderler        | `leaders.html`  | Sezon seçicili ve onaylı maçlara göre maç başı sayı ortalamasında ilk 10 oyuncu.         |
 | Transferler     | `transfers.html` | Oyuncu transfer formu (takım ve forma numarası seçimi) ile lig ve oyuncu transfer geçmişi. |
-| Yönetici paneli | `admin.html`    | Takım ve oyuncu ekleme, sezon oluşturma, sezona takım katma, fikstür üretme.             |
+| Yönetici paneli | `admin/`        | Takım ve oyuncu ekleme, sezon ve fikstür oluşturma, maç sonucu girme ve onaylama.        |
 
 > [!WARNING]
-> Kullanıcı girişi bu sürümün kapsamında değildir; yönetici paneli ve sonuç formu korumasızdır. Uygulamayı
+> Kullanıcı girişi bu sürümün kapsamında değildir; `/admin/` bölümü ve maç sonucu formu erişim kontrolüyle korunmaz. Uygulamayı
 > yalnızca yerel demo ortamında çalıştırın.
 
 **Kapsam dışı:** EuroLeague'in resmî kuralları, playoff ve Final Four, faul ve ceza takibi, maç simülasyonu,
@@ -262,7 +262,7 @@ basketball-league-manager/
 ├── src/main/resources/
 │   ├── META-INF/persistence.xml
 │   └── db/migration/         # Flyway migration'ları (V1–V5)
-├── src/main/webapp/          # Sayfalar: index, teams, fixtures, admin (HTML/CSS/JS)
+├── src/main/webapp/          # Sayfalar: index, teams, fixtures ve admin/ (HTML/CSS/JS)
 ├── src/test/java/com/basketballleague/
 │   ├── architecture/         # ArchUnit kuralları
 │   └── integration/          # Testcontainers PostgreSQL 18 testleri (*IT)
@@ -408,8 +408,8 @@ Betik tekrar çalıştırılabilir: var olan sezonu kullanır, üretilmiş fikst
 `http://localhost:8080/basketball-league/fixtures.html` adresinde görünür. Sayfayı VS Code "Go Live" ile değil,
 Payara üzerinden açın; API yalnızca Payara'da çalışır.
 
-Betik yerine yönetici panelinden (`admin.html`) de sezon kurulabilir; maç sonuçları ana sayfadaki
-(`index.html`) formdan girilip onaylanır. Bütün sayfalar [Sayfalar](#sayfalar) bölümündedir.
+Betik yerine yönetici panelinden (`/admin/`) de sezon kurulabilir; maç sonuçları aynı bölümdeki formdan
+girilip onaylanır. Bütün sayfalar [Sayfalar](#sayfalar) bölümündedir.
 
 > [!NOTE]
 > Windows "running scripts is disabled" derse betiği bu oturum için izin vererek çalıştırın:

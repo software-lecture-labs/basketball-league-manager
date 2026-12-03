@@ -1,5 +1,5 @@
 /*
- * Puan durumu ana sayfası ve maç sonucu giriş formu.
+ * Puan durumu ve maç sonucu giriş sayfaları.
  * Veriyi yalnızca REST API'den alır; kurallar sunucuda uygulanır.
  * Sunucudan ve kullanıcıdan gelen metinler her zaman textContent ile yazılır.
  */
@@ -29,8 +29,11 @@
         quarterCount: MIN_QUARTERS
     };
 
+    var hasStandings = Boolean(document.getElementById('standings-tbody'));
+    var hasMatchForm = Boolean(document.getElementById('match-entry-form'));
+
     var el = {
-        seasonSelect: document.getElementById('season-select'),
+        seasonSelect: document.getElementById(hasStandings ? 'season-select' : 'match-season-select'),
         standingsSubtitle: document.getElementById('standings-subtitle'),
         standingsNotice: document.getElementById('standings-notice'),
         standingsTbody: document.getElementById('standings-tbody'),
@@ -414,8 +417,8 @@
     // --- API Akışı ---
 
     function init() {
-        el.standingsNotice.hidden = true;
-        el.standingsSubtitle.textContent = 'Sezonlar yükleniyor...';
+        if (el.standingsNotice) el.standingsNotice.hidden = true;
+        if (el.standingsSubtitle) el.standingsSubtitle.textContent = 'Sezonlar yükleniyor...';
 
         requestJson(API_SEASONS + '?page=0&size=' + PAGE_SIZE)
             .then(function (data) {
@@ -434,16 +437,19 @@
                 return loadSeasonData(preferred.id);
             })
             .catch(function (err) {
-                el.standingsTbody.replaceChildren();
-                el.standingsSubtitle.textContent = 'Veri yüklenemedi';
-                showNotice(el.standingsNotice, err.message, init);
-                disableMatchForm('Sezon verisi alınamadığı için maç sonucu girilemiyor.');
+                if (el.standingsTbody) el.standingsTbody.replaceChildren();
+                if (el.standingsSubtitle) el.standingsSubtitle.textContent = 'Veri yüklenemedi';
+                if (el.standingsNotice) showNotice(el.standingsNotice, err.message, init);
+                if (hasMatchForm) {
+                    disableMatchForm('Sezon verisi alınamadığı için maç sonucu girilemiyor.');
+                    setFeedback(err.message, 'error');
+                }
             });
     }
 
     function handleEmptySeasons() {
-        el.standingsTbody.replaceChildren();
-        el.standingsSubtitle.textContent = 'Henüz sezon bulunmuyor';
+        if (el.standingsTbody) el.standingsTbody.replaceChildren();
+        if (el.standingsSubtitle) el.standingsSubtitle.textContent = 'Henüz sezon bulunmuyor';
         el.seasonSelect.replaceChildren();
         var opt = document.createElement('option');
         opt.value = '';
@@ -451,11 +457,16 @@
         el.seasonSelect.appendChild(opt);
         el.seasonSelect.disabled = true;
 
-        showNotice(
-            el.standingsNotice,
-            'Henüz sezon oluşturulmamış. Önce Yönetici sayfasından sezon oluşturun.'
-        );
-        disableMatchForm('Önce Yönetici sayfasından sezon oluşturun ve fikstür üretin.');
+        if (el.standingsNotice) {
+            showNotice(
+                el.standingsNotice,
+                'Henüz sezon oluşturulmamış. Önce /admin/ sayfasından sezon oluşturun.'
+            );
+        }
+        if (hasMatchForm) {
+            disableMatchForm('Önce /admin/ sayfasından sezon oluşturun ve fikstür üretin.');
+            setFeedback('Önce sezon oluşturun ve fikstür üretin.', 'error');
+        }
     }
 
     function disableMatchForm(selectText) {
@@ -487,23 +498,35 @@
     function loadSeasonData(seasonId) {
         state.selectedSeasonId = seasonId;
         var season = state.seasons.find(function (s) { return s.id === seasonId; });
-        el.standingsSubtitle.textContent = season
-            ? season.name + ' · Onaylı maçlardan hesaplanır'
-            : 'Sezon puan durumu';
+        if (el.standingsSubtitle) {
+            el.standingsSubtitle.textContent = season
+                ? season.name + ' · Onaylı maçlardan hesaplanır'
+                : 'Sezon puan durumu';
+        }
 
         return Promise.all([
-            requestJson(API_SEASONS + '/' + seasonId + '/standings'),
-            requestJson(API_SEASONS + '/' + seasonId + '/fixtures').catch(function () {
-                return null;
-            })
+            el.standingsTbody
+                ? requestJson(API_SEASONS + '/' + seasonId + '/standings')
+                : Promise.resolve(null),
+            hasMatchForm
+                ? requestJson(API_SEASONS + '/' + seasonId + '/fixtures').catch(function () {
+                    return null;
+                })
+                : Promise.resolve(null)
         ]).then(function (results) {
-            renderStandingsTable(results[0]);
-            populateFixtureGames(results[1]);
+            if (el.standingsTbody) renderStandingsTable(results[0]);
+            if (hasMatchForm) populateFixtureGames(results[1]);
         }).catch(function (err) {
-            el.standingsTbody.replaceChildren();
-            showNotice(el.standingsNotice, err.message, function () {
-                void loadSeasonData(seasonId);
-            });
+            if (el.standingsTbody) {
+                el.standingsTbody.replaceChildren();
+                showNotice(el.standingsNotice, err.message, function () {
+                    void loadSeasonData(seasonId);
+                });
+            }
+            if (hasMatchForm) {
+                disableMatchForm('Sezon fikstürü yüklenemedi.');
+                setFeedback(err.message, 'error');
+            }
         });
     }
 
@@ -679,6 +702,8 @@
             }
         });
 
+        if (!hasMatchForm) return;
+
         el.gameSelect.addEventListener('change', function () {
             var id = Number(el.gameSelect.value);
             if (id > 0) {
@@ -722,6 +747,6 @@
     }
 
     setupEvents();
-    renderQuarterInputs(null);
+    if (hasMatchForm) renderQuarterInputs(null);
     init();
 }());

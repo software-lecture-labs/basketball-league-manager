@@ -64,6 +64,7 @@ Sayfalar aynı WAR içinde statik HTML/CSS/JS'tir ve REST API'yi çağırır; ad
 | Takımlar        | `teams.html`    | Takım listesi, kadro, takımın sezon özeti ve son beş maçı.                               |
 | Fikstür         | `fixtures.html` | Haftalara göre maçlar, durum filtresi, çeyrek ve oyuncu sayılarını gösteren maç detayı.  |
 | Liderler        | `leaders.html`  | Sezon seçicili ve onaylı maçlara göre maç başı sayı ortalamasında ilk 10 oyuncu.         |
+| Transferler     | `transfers.html` | Oyuncu transfer formu (takım ve forma numarası seçimi) ile lig ve oyuncu transfer geçmişi. |
 | Yönetici paneli | `admin.html`    | Takım ve oyuncu ekleme, sezon oluşturma, sezona takım katma, fikstür üretme.             |
 
 > [!WARNING]

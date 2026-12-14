@@ -20,7 +20,7 @@
         <!-- Dependencies -->
         <jakartaee-web-api.version>11.0.0</jakartaee-web-api.version>
         <postgresql.version>42.7.15</postgresql.version>
-        <junit.version>5.14.4</junit.version>
+        <junit.version>5.14.5</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <mockito.version>5.25.0</mockito.version>
         <archunit.version>1.5.1</archunit.version>
@@ -34,11 +34,11 @@
         <testcontainers.version>2.0.5</testcontainers.version>
 
         <!-- Plugins -->
-        <flyway.version>13.13.0</flyway.version>
+        <flyway.version>13.14.0</flyway.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
-        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
-        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
         <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
         <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
